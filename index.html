@@ -1,0 +1,1672 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Hầm Mỏ Tử Thần - Multiplayer 3D</title>
+    <!-- Tailwind CSS cho giao diện UI sắc nét -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Three.js cho đồ họa 3D góc nhìn thứ nhất -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <!-- Tone.js tạo hiệu ứng âm thanh kinh dị mà không cần file mp3 ngoài -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <!-- Font chữ kinh dị & hiện đại -->
+    <link href="https://fonts.googleapis.com/css2?family=Creepster&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: #050505;
+            font-family: 'Inter', sans-serif;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: none;
+        }
+        #game-canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+        .horror-font {
+            font-family: 'Creepster', cursive;
+            letter-spacing: 2px;
+        }
+        /* Hiệu ứng màn hình bị thương hoặc bị quét radar */
+        #damage-overlay {
+            pointer-events: none;
+            transition: opacity 0.2s ease-out;
+        }
+        #radar-overlay {
+            pointer-events: none;
+            box-shadow: inset 0 0 80px rgba(0, 255, 200, 0.4);
+            transition: opacity 0.3s ease;
+        }
+        /* Nút bấm điều khiển trên màn hình */
+        .control-btn {
+            background: rgba(20, 20, 25, 0.75);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(4px);
+            transition: transform 0.1s, background 0.1s;
+        }
+        .control-btn:active {
+            transform: scale(0.92);
+            background: rgba(220, 38, 38, 0.6);
+            border-color: #ef4444;
+        }
+        /* Thanh cuộn tùy chỉnh cho bảng thông báo */
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-thumb { background: #444; border-radius: 4px; }
+        /* Hiệu ứng trúng bẫy khí độc */
+        #poison-overlay {
+            pointer-events: none;
+            box-shadow: inset 0 0 110px rgba(16, 185, 129, 0.7);
+            transition: opacity 0.4s ease;
+        }
+    </style>
+</head>
+<body class="text-white">
+
+    <!-- Canvas 3D chính -->
+    <canvas id="game-canvas"></canvas>
+
+    <!-- Lớp phủ hiệu ứng khi mất máu -->
+    <div id="damage-overlay" class="fixed inset-0 bg-red-900/60 opacity-0 z-10"></div>
+    <!-- Lớp phủ hiệu ứng khi trúng bẫy khí độc -->
+    <div id="poison-overlay" class="fixed inset-0 bg-emerald-950/50 opacity-0 z-10"></div>
+    <!-- Lớp phủ hiệu ứng khi kích hoạt Radar dò người chơi -->
+    <div id="radar-overlay" class="fixed inset-0 opacity-0 z-10"></div>
+
+    <!-- Màn hình chờ / Nhập tên (Lobby) -->
+    <div id="lobby-screen" class="fixed inset-0 bg-black/90 z-50 flex flex-col items-center justify-center p-4">
+        <div class="max-w-md w-full bg-zinc-900/90 border border-zinc-700 rounded-2xl p-6 shadow-2xl text-center">
+            <h1 class="horror-font text-4xl sm:text-5xl text-red-600 mb-2 drop-shadow-[0_2px_10px_rgba(220,38,38,0.8)]">HẦM MỎ TỬ THẦN</h1>
+            <p class="text-zinc-400 text-sm mb-6">Vượt qua bẫy rập & quái vật trong bóng tối để chiếm lấy Kho Báu cuối hầm!</p>
+            
+            <div class="mb-4 text-left">
+                <label class="block text-xs uppercase tracking-wider text-zinc-400 mb-1">Tên thợ mỏ của bạn</label>
+                <input type="text" id="player-name-input" maxlength="14" placeholder="Nhập tên (VD: Thợ Mỏ 01)..." 
+                    class="w-full px-4 py-3 bg-zinc-800 border border-zinc-600 rounded-xl text-white focus:outline-none focus:border-red-500 transition">
+            </div>
+
+            <div class="bg-zinc-800/60 rounded-xl p-3 mb-6 text-left text-xs text-zinc-300 space-y-1.5 border border-zinc-700/50">
+                <div class="font-bold text-amber-400 mb-1">🎒 Vật phẩm & Cơ chế mới:</div>
+                <div>🗝️ <b>Chìa Khóa Hầm Mỏ:</b> Treo ngẫu nhiên quanh hầm. Khi có người lấy được kho báu, cửa sẽ tự khóa lại & chìa mới xuất hiện!</div>
+                <div>🔫 <b>Súng Lục (10 viên đạn):</b> Nhặt mỗi khẩu nhận ngay 10 viên đạn tiêu diệt quái vật.</div>
+                <div>📡 <b>Máy Dò Nhịp Tim (5s):</b> Nhìn xuyên tường thấy vị trí & khoảng cách người chơi khác trong 5 giây.</div>
+                <div>💊 <b>Thuốc Hồi Máu (+30 HP)</b> & ⚡ <b>Đèn Pin Siêu Sáng (8s)</b></div>
+                <div>⚠️ <b>3 Loại Bẫy:</b> Bẫy kẹp trói 2s, Bẫy mìn nổ, Bẫy khí độc.</div>
+            </div>
+
+            <button id="start-game-btn" class="w-full py-3.5 bg-gradient-to-r from-red-700 to-red-600 hover:from-red-600 hover:to-red-500 text-white font-bold rounded-xl shadow-lg shadow-red-900/50 transition transform active:scale-95 text-lg">
+                BẮT ĐẦU THÁM HIỂM
+            </button>
+            <p id="connection-status" class="text-xs text-zinc-500 mt-3">Đang kết nối máy chủ nhiều người chơi...</p>
+        </div>
+    </div>
+
+    <!-- Màn hình thông báo Chiến thắng / Hồi sinh -->
+    <div id="status-modal" class="fixed inset-0 bg-black/80 z-40 hidden flex-col items-center justify-center p-4">
+        <div class="max-w-sm w-full bg-zinc-900 border border-zinc-700 rounded-2xl p-6 text-center shadow-2xl">
+            <h2 id="modal-title" class="horror-font text-4xl text-red-500 mb-2">BẠN ĐÃ HY SINH!</h2>
+            <p id="modal-desc" class="text-zinc-300 text-sm mb-6">Bạn đã bị quái vật hoặc bẫy hầm mỏ hạ gục.</p>
+            <button id="respawn-btn" class="w-full py-3 bg-amber-600 hover:bg-amber-500 text-white font-bold rounded-xl transition">
+                HỒI SINH TẠI CỬA HẦM MỚI
+            </button>
+        </div>
+    </div>
+
+    <!-- Giao diện HUD trong game -->
+    <div id="hud" class="fixed inset-0 pointer-events-none hidden z-20 flex flex-col justify-between p-3 sm:p-5">
+        
+        <!-- Thanh trên cùng: Máu, Chìa khóa, Nhật ký, Số người chơi -->
+        <div class="flex justify-between items-start gap-2">
+            <!-- Thanh máu, Thể lực & Trạng thái -->
+            <div class="bg-zinc-950/80 border border-zinc-800 p-2.5 sm:p-3 rounded-2xl backdrop-blur-md w-48 sm:w-64 pointer-events-auto">
+                <div class="flex justify-between items-center mb-1">
+                    <span id="hud-player-name" class="text-xs font-bold text-zinc-200 truncate">Người chơi</span>
+                    <span id="hud-hp-text" class="text-xs font-extrabold text-red-400">100 / 100 HP</span>
+                </div>
+                <div class="w-full h-2.5 bg-zinc-800 rounded-full overflow-hidden p-0.5 mb-1.5">
+                    <div id="hud-hp-bar" class="h-full bg-gradient-to-r from-red-600 to-rose-500 rounded-full transition-all duration-200" style="width: 100%;"></div>
+                </div>
+                <!-- Thanh thể lực chạy nhanh -->
+                <div class="w-full h-1.5 bg-zinc-800 rounded-full overflow-hidden mb-1.5">
+                    <div id="hud-stamina-bar" class="h-full bg-gradient-to-r from-sky-500 to-cyan-300 rounded-full transition-all duration-100" style="width: 100%;"></div>
+                </div>
+                <div class="flex items-center justify-between text-[11px] text-zinc-400">
+                    <span id="online-count">🟢 1 thợ mỏ</span>
+                    <span id="key-status" class="text-zinc-500 font-semibold">🗝️ Chưa có chìa</span>
+                </div>
+                <div class="mt-1 flex items-center justify-between text-[11px]">
+                    <span id="trap-status" class="text-red-400 font-bold hidden">⛓️ ĐANG BỊ TRÓI!</span>
+                    <span id="treasure-dist" class="text-amber-400 font-semibold ml-auto">Kho báu: --m</span>
+                </div>
+            </div>
+
+            <!-- Tâm ngắm giữa màn hình -->
+            <div class="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-none flex items-center justify-center">
+                <div class="w-1.5 h-1.5 bg-white/80 rounded-full shadow-[0_0_4px_#000]"></div>
+                <div id="interact-prompt" class="hidden absolute top-6 whitespace-nowrap bg-black/85 text-amber-300 text-xs px-3 py-1 rounded-full border border-amber-500/50 shadow-lg">
+                    Cửa phòng Kho Báu đang khóa! Cần Chìa Khóa 🗝️
+                </div>
+            </div>
+
+            <!-- Bảng thông báo sự kiện & Nút Toàn Màn Hình -->
+            <div class="flex flex-col items-end gap-1.5">
+                <button id="btn-fullscreen" class="pointer-events-auto control-btn px-3 py-1.5 rounded-xl text-[11px] font-bold text-zinc-200 flex items-center gap-1.5 shadow-lg">
+                    <span>⛶</span> <span id="fullscreen-label">Toàn màn hình</span>
+                </button>
+                <div class="bg-zinc-950/70 border border-zinc-800/80 p-2 sm:p-2.5 rounded-2xl backdrop-blur-md w-40 sm:w-64 max-h-24 sm:max-h-28 overflow-y-auto text-[10px] sm:text-[11px] space-y-1" id="event-log">
+                    <div class="text-zinc-400 italic">Hãy tìm chìa khóa treo trong hầm...</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Thanh dưới cùng: Nút di chuyển (Trái) & Nút Vũ khí / Vật phẩm riêng biệt (Phải) -->
+        <div class="flex justify-between items-end w-full pb-1 sm:pb-2">
+            
+            <!-- Cụm nút di chuyển D-Pad 4 nút riêng biệt + Nút Chạy Nhanh -->
+            <div class="pointer-events-auto flex items-end gap-2">
+                <div class="grid grid-cols-3 gap-1.5 sm:gap-2 w-32 h-32 sm:w-44 sm:h-44">
+                    <div></div>
+                    <button id="btn-up" class="control-btn rounded-2xl flex items-center justify-center text-lg sm:text-xl font-bold shadow-lg" aria-label="Tiến">▲</button>
+                    <div></div>
+                    <button id="btn-left" class="control-btn rounded-2xl flex items-center justify-center text-lg sm:text-xl font-bold shadow-lg" aria-label="Trái">◀</button>
+                    <button id="btn-down" class="control-btn rounded-2xl flex items-center justify-center text-lg sm:text-xl font-bold shadow-lg" aria-label="Lùi">▼</button>
+                    <button id="btn-right" class="control-btn rounded-2xl flex items-center justify-center text-lg sm:text-xl font-bold shadow-lg" aria-label="Phải">▶</button>
+                </div>
+                <!-- Nút Chạy Nhanh (Sprint) -->
+                <button id="btn-sprint" class="control-btn w-12 h-20 sm:w-14 sm:h-24 rounded-2xl flex flex-col items-center justify-center shadow-lg border-sky-500/40" aria-label="Chạy nhanh">
+                    <span class="text-lg">👟</span>
+                    <span class="text-[9px] sm:text-[10px] font-bold text-sky-300 mt-1">CHẠY</span>
+                </button>
+            </div>
+
+            <!-- Hướng dẫn xoay camera ở giữa trên thiết bị di động -->
+            <div class="hidden md:block text-[11px] text-zinc-400 bg-black/50 px-3 py-1.5 rounded-full border border-zinc-800">
+                Kéo màn hình để xoay • WASD đi • Shift chạy • Space nhảy
+            </div>
+
+            <!-- Cụm nút Hành động: Từng vật phẩm và vũ khí đều có nút bấm riêng -->
+            <div class="pointer-events-auto flex flex-col items-end gap-1.5 sm:gap-2">
+                <!-- Hàng nút vật phẩm hỗ trợ & chìa khóa -->
+                <div class="flex gap-1 sm:gap-2">
+                    <!-- Nút Mở Cửa / Dùng Chìa Khóa -->
+                    <button id="btn-use-key" class="control-btn relative w-12 h-12 sm:w-16 sm:h-16 rounded-2xl flex flex-col items-center justify-center shadow-lg opacity-45" disabled>
+                        <span class="text-lg sm:text-xl">🗝️</span>
+                        <span class="text-[9px] sm:text-[10px] font-semibold mt-0.5">Mở Cửa</span>
+                        <span id="count-key" class="absolute -top-1.5 -right-1.5 bg-yellow-500 text-black text-[10px] font-extrabold w-4 h-4 sm:w-5 sm:h-5 rounded-full flex items-center justify-center">0</span>
+                    </button>
+
+                    <!-- Nút dùng Radar (Soi vị trí người chơi 5s) -->
+                    <button id="btn-use-radar" class="control-btn relative w-12 h-12 sm:w-16 sm:h-16 rounded-2xl flex flex-col items-center justify-center shadow-lg opacity-45" disabled>
+                        <span class="text-lg sm:text-xl">📡</span>
+                        <span class="text-[9px] sm:text-[10px] font-semibold mt-0.5">Dò 5s</span>
+                        <span id="count-radar" class="absolute -top-1.5 -right-1.5 bg-cyan-600 text-white text-[10px] font-bold w-4 h-4 sm:w-5 sm:h-5 rounded-full flex items-center justify-center">0</span>
+                    </button>
+
+                    <!-- Nút dùng Thuốc hồi máu (+30 HP) -->
+                    <button id="btn-use-heal" class="control-btn relative w-12 h-12 sm:w-16 sm:h-16 rounded-2xl flex flex-col items-center justify-center shadow-lg opacity-45" disabled>
+                        <span class="text-lg sm:text-xl">💊</span>
+                        <span class="text-[9px] sm:text-[10px] font-semibold mt-0.5">+30 HP</span>
+                        <span id="count-heal" class="absolute -top-1.5 -right-1.5 bg-emerald-600 text-white text-[10px] font-bold w-4 h-4 sm:w-5 sm:h-5 rounded-full flex items-center justify-center">0</span>
+                    </button>
+
+                    <!-- Nút dùng Đèn pin siêu sáng (8s) -->
+                    <button id="btn-use-flare" class="control-btn relative w-12 h-12 sm:w-16 sm:h-16 rounded-2xl flex flex-col items-center justify-center shadow-lg opacity-45" disabled>
+                        <span class="text-lg sm:text-xl">⚡</span>
+                        <span class="text-[9px] sm:text-[10px] font-semibold mt-0.5">Đèn 8s</span>
+                        <span id="count-flare" class="absolute -top-1.5 -right-1.5 bg-amber-600 text-white text-[10px] font-bold w-4 h-4 sm:w-5 sm:h-5 rounded-full flex items-center justify-center">0</span>
+                    </button>
+                </div>
+
+                <!-- Hàng dưới: Nút Nhảy & Nút Bắn Súng Lục riêng biệt -->
+                <div class="flex items-center gap-1.5 sm:gap-2">
+                    <button id="btn-jump" class="control-btn w-14 h-12 sm:w-16 sm:h-16 rounded-2xl flex flex-col items-center justify-center shadow-lg border-amber-500/40" aria-label="Nhảy">
+                        <span class="text-lg sm:text-xl">⬆️</span>
+                        <span class="text-[9px] sm:text-[10px] font-bold text-amber-300">NHẢY</span>
+                    </button>
+
+                    <button id="btn-shoot" class="control-btn relative w-28 h-12 sm:w-36 sm:h-16 rounded-2xl flex items-center justify-center gap-1.5 sm:gap-2 bg-red-950/85 border-red-500/60 shadow-lg shadow-red-950/50">
+                        <span class="text-xl sm:text-2xl">🔫</span>
+                        <div class="text-left">
+                            <div class="text-[11px] sm:text-xs font-extrabold text-red-300">SÚNG LỤC</div>
+                            <div id="count-ammo" class="text-[10px] sm:text-[11px] text-zinc-200 font-semibold">Đạn: 0</div>
+                        </div>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Nhãn nổi hiển thị vị trí người chơi khác khi dùng Radar 3 giây -->
+    <div id="radar-markers-container" class="fixed inset-0 pointer-events-none z-15 overflow-hidden"></div>
+
+    <!-- Logic Game & Multiplayer Firebase -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, onSnapshot, collection, deleteDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // ==========================================
+        // 1. KHỞI TẠO FIREBASE MULTIPLAYER & ÂM THANH TONE.JS
+        // ==========================================
+        let db = null;
+        let auth = null;
+        let currentUser = null;
+        let isMultiplayerReady = false;
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'horror-mine-game-v2';
+
+        // Cấu hình Firebase dự án của bạn để chơi nhiều người trực tuyến trên GitHub Pages
+        const defaultFirebaseConfig = {
+            apiKey: "AIzaSyDSKksa2Gx4ZfVex-Wa11aBs6YS4RuNHqk",
+            authDomain: "gavachap.firebaseapp.com",
+            projectId: "gavachap",
+            storageBucket: "gavachap.firebasestorage.app",
+            messagingSenderId: "124327640626",
+            appId: "1:124327640626:web:13c906ab45535f9a4f862b",
+            measurementId: "G-53WGXD5RRC"
+        };
+
+        async function initMultiplayer() {
+            const statusEl = document.getElementById('connection-status');
+            try {
+                const firebaseConfig = (typeof __firebase_config !== 'undefined' && __firebase_config)
+                    ? JSON.parse(__firebase_config)
+                    : defaultFirebaseConfig;
+
+                const app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+                currentUser = auth.currentUser;
+                isMultiplayerReady = true;
+                statusEl.textContent = "🟢 Đã kết nối phòng chơi nhiều người trực tuyến (gavachap)!";
+                statusEl.className = "text-xs text-emerald-400 mt-3";
+            } catch (err) {
+                console.warn("Firebase fallback:", err);
+                statusEl.textContent = "🟡 Lỗi kết nối mạng - Đang chạy chế độ có Bot AI";
+                statusEl.className = "text-xs text-amber-400 mt-3";
+            }
+        }
+        initMultiplayer();
+
+        // Hệ thống âm thanh kinh dị giả lập bằng Tone.js
+        let audioInitialized = false;
+        let sfxSynth = null;
+        let noiseSynth = null;
+
+        function initAudio() {
+            if (audioInitialized || typeof Tone === 'undefined') return;
+            try {
+                Tone.start();
+                sfxSynth = new Tone.PolySynth(Tone.Synth).toDestination();
+                sfxSynth.volume.value = -8;
+                noiseSynth = new Tone.NoiseSynth({
+                    noise: { type: 'brown' },
+                    envelope: { attack: 0.01, decay: 0.25, sustain: 0 }
+                }).toDestination();
+                noiseSynth.volume.value = -6;
+                audioInitialized = true;
+            } catch (e) {
+                console.warn("Audio init skipped:", e);
+            }
+        }
+
+        function playSound(type) {
+            if (!audioInitialized) return;
+            try {
+                const now = Tone.now();
+                if (type === 'shoot') {
+                    noiseSynth.triggerAttackRelease("16n", now);
+                    sfxSynth.triggerAttackRelease("C2", "16n", now);
+                } else if (type === 'pickup') {
+                    sfxSynth.triggerAttackRelease(["E5", "A5"], "16n", now);
+                } else if (type === 'radar') {
+                    sfxSynth.triggerAttackRelease(["C5", "G5", "C6"], "8n", now);
+                } else if (type === 'hurt') {
+                    sfxSynth.triggerAttackRelease(["F2", "E2"], "8n", now);
+                } else if (type === 'monster') {
+                    sfxSynth.triggerAttackRelease(["C1", "F#1"], "4n", now);
+                } else if (type === 'win') {
+                    sfxSynth.triggerAttackRelease(["C4", "E4", "G4", "C5"], "4n", now);
+                }
+            } catch (e) {}
+        }
+
+        // ==========================================
+        // 3. THIẾT KẾ BẢN ĐỒ HẦM MỎ DẠNG DỌC RỘNG LỚN, NHIỀU NGÁCH NHỎ & PHÒNG KHÓA KHO BÁU
+        // ==========================================
+        // 1: Tường đá hầm mỏ
+        // 0: Đường đi / Ngách nhỏ
+        // 2: Điểm Spawn đầu map (nhiều vị trí tách biệt)
+        // 3: Rương Kho Báu bên trong căn phòng khóa cuối map
+        // 4: Cánh cửa sắt khóa chặt phòng Kho Báu (cần Chìa Khóa để mở)
+        const TILE_SIZE = 5.5;
+        const MAP_GRID = [
+            [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
+            [1,2,0,0,1,0,0,0,1,0,2,0,1,0,0,0,1,0,0,2,1], // Hàng 1: 3 điểm spawn đầu hầm tách biệt
+            [1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1],
+            [1,0,1,0,0,0,1,0,0,0,1,0,0,0,1,0,0,0,1,0,1],
+            [1,0,1,1,1,0,1,1,1,0,1,0,1,1,1,0,1,1,1,0,1],
+            [1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,1],
+            [1,1,1,0,1,1,1,0,1,1,1,1,1,0,1,1,1,0,1,1,1],
+            [1,2,0,0,0,0,1,0,0,0,1,0,0,0,1,0,0,0,0,2,1], // Hàng 7: 2 điểm spawn cánh trái/phải
+            [1,0,1,1,1,0,1,1,1,0,1,0,1,1,1,0,1,1,1,0,1],
+            [1,0,1,0,0,0,0,0,1,0,0,0,1,0,0,0,0,0,1,0,1],
+            [1,0,1,0,1,1,1,0,1,1,1,1,1,0,1,1,1,0,1,0,1],
+            [1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,1],
+            [1,1,1,0,1,0,1,1,1,0,1,0,1,1,1,0,1,0,1,1,1],
+            [1,0,0,0,0,0,1,0,0,0,1,0,0,0,1,0,0,0,0,0,1],
+            [1,0,1,1,1,1,1,0,1,1,1,1,1,0,1,1,1,1,1,0,1],
+            [1,0,1,0,0,0,0,0,1,0,0,0,1,0,0,0,0,0,1,0,1],
+            [1,0,1,0,1,1,1,0,1,0,1,0,1,0,1,1,1,0,1,0,1],
+            [1,0,0,0,1,0,0,0,0,0,1,0,0,0,0,0,1,0,0,0,1],
+            [1,1,1,0,1,0,1,1,1,0,1,0,1,1,1,0,1,0,1,1,1],
+            [1,0,0,0,0,0,1,0,0,0,0,0,0,0,1,0,0,0,0,0,1],
+            [1,0,1,1,1,0,1,0,1,1,1,1,1,0,1,0,1,1,1,0,1],
+            [1,0,1,0,0,0,0,0,1,0,0,0,1,0,0,0,0,0,1,0,1],
+            [1,0,1,0,1,1,1,1,1,0,1,0,1,1,1,1,1,0,1,0,1],
+            [1,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,1],
+            [1,1,1,1,1,1,1,1,1,0,1,0,1,1,1,1,1,1,1,1,1],
+            [1,1,1,1,1,1,1,1,1,0,0,0,1,1,1,1,1,1,1,1,1], // Hành lang dẫn tới cửa phòng kho báu
+            [1,1,1,1,1,1,1,1,1,1,4,1,1,1,1,1,1,1,1,1,1], // 4: Cửa sắt khóa chặt phòng Kho Báu
+            [1,1,1,1,1,1,1,1,1,0,0,0,1,1,1,1,1,1,1,1,1], // Bên trong căn phòng Kho Báu
+            [1,1,1,1,1,1,1,1,1,0,3,0,1,1,1,1,1,1,1,1,1], // 3: Rương Kho Báu
+            [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]
+        ];
+
+        const SPAWN_POINTS = [];
+        let TREASURE_POS = new THREE.Vector3();
+        let DOOR_POS = new THREE.Vector3();
+        let doorGridCoords = { r: -1, c: -1 };
+        let doorMesh = null;
+        let isTreasureRoomUnlocked = false;
+        const WALKABLE_TILES = [];
+
+        for (let r = 0; r < MAP_GRID.length; r++) {
+            for (let c = 0; c < MAP_GRID[r].length; c++) {
+                const worldX = (c - MAP_GRID[0].length / 2) * TILE_SIZE;
+                const worldZ = (r - MAP_GRID.length / 2) * TILE_SIZE;
+                if (MAP_GRID[r][c] === 2) {
+                    SPAWN_POINTS.push(new THREE.Vector3(worldX, 1.7, worldZ));
+                    WALKABLE_TILES.push({ x: worldX, z: worldZ, r, c });
+                } else if (MAP_GRID[r][c] === 3) {
+                    TREASURE_POS.set(worldX, 1.5, worldZ);
+                } else if (MAP_GRID[r][c] === 4) {
+                    DOOR_POS.set(worldX, 2.25, worldZ);
+                    doorGridCoords = { r, c };
+                } else if (MAP_GRID[r][c] === 0 && r < 24) {
+                    // Chỉ rải vật phẩm/bẫy/quái ở khu vực hầm mỏ bên ngoài phòng kho báu
+                    WALKABLE_TILES.push({ x: worldX, z: worldZ, r, c });
+                }
+            }
+        }
+
+        // ==========================================
+        // 4. KHỞI TẠO CẢNH 3D THREE.JS (ÁNH SÁNG TỐI KINH DỊ)
+        // ==========================================
+        const canvas = document.getElementById('game-canvas');
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x040406);
+        scene.fog = new THREE.FogExp2(0x050508, 0.068);
+
+        const camera = new THREE.PerspectiveCamera(72, window.innerWidth / window.innerHeight, 0.1, 65);
+        const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+        // Ánh sáng môi trường cực yếu
+        const ambientLight = new THREE.AmbientLight(0x1a1a24, 0.45);
+        scene.add(ambientLight);
+
+        // Đèn pin gắn trên mũ người chơi (SpotLight)
+        const flashLight = new THREE.SpotLight(0xfff5e0, 2.5, 28, Math.PI / 4.2, 0.5, 1.2);
+        flashLight.position.set(0, 0, 0);
+        flashLight.target.position.set(0, 0, -1);
+        camera.add(flashLight);
+        camera.add(flashLight.target);
+        scene.add(camera);
+
+        function createMineWallTexture() {
+            const c = document.createElement('canvas');
+            c.width = 256; c.height = 256;
+            const ctx = c.getContext('2d');
+            ctx.fillStyle = '#22201e';
+            ctx.fillRect(0, 0, 256, 256);
+            for (let i = 0; i < 600; i++) {
+                const shade = 20 + Math.random() * 35;
+                ctx.fillStyle = `rgb(${shade}, ${shade - 2}, ${shade - 4})`;
+                ctx.fillRect(Math.random() * 256, Math.random() * 256, 8 + Math.random() * 16, 8 + Math.random() * 16);
+            }
+            ctx.fillStyle = '#3b2313';
+            ctx.fillRect(0, 0, 22, 256);
+            ctx.fillRect(234, 0, 22, 256);
+            ctx.fillRect(0, 0, 256, 20);
+            const tex = new THREE.CanvasTexture(c);
+            tex.wrapS = THREE.RepeatWrapping;
+            tex.wrapT = THREE.RepeatWrapping;
+            return tex;
+        }
+
+        const wallTex = createMineWallTexture();
+        const wallMat = new THREE.MeshStandardMaterial({ map: wallTex, roughness: 0.9, metalness: 0.1 });
+        const floorMat = new THREE.MeshStandardMaterial({ color: 0x161412, roughness: 0.95 });
+        const ceilingMat = new THREE.MeshStandardMaterial({ color: 0x0e0d0c, roughness: 1.0 });
+
+        const mapWidth = MAP_GRID[0].length * TILE_SIZE;
+        const mapDepth = MAP_GRID.length * TILE_SIZE;
+        const floorMesh = new THREE.Mesh(new THREE.PlaneGeometry(mapWidth, mapDepth), floorMat);
+        floorMesh.rotation.x = -Math.PI / 2;
+        scene.add(floorMesh);
+
+        const ceilingMesh = new THREE.Mesh(new THREE.PlaneGeometry(mapWidth, mapDepth), ceilingMat);
+        ceilingMesh.rotation.x = Math.PI / 2;
+        ceilingMesh.position.y = 4.5;
+        scene.add(ceilingMesh);
+
+        // Dựng tường hầm mỏ, Cửa phòng khóa & Nhà kho cuối bản đồ
+        const wallGeo = new THREE.BoxGeometry(TILE_SIZE, 4.5, TILE_SIZE);
+        for (let r = 0; r < MAP_GRID.length; r++) {
+            for (let c = 0; c < MAP_GRID[r].length; c++) {
+                const wx = (c - MAP_GRID[0].length / 2) * TILE_SIZE;
+                const wz = (r - MAP_GRID.length / 2) * TILE_SIZE;
+                if (MAP_GRID[r][c] === 1) {
+                    const wall = new THREE.Mesh(wallGeo, wallMat);
+                    wall.position.set(wx, 2.25, wz);
+                    scene.add(wall);
+                } else if (MAP_GRID[r][c] === 4) {
+                    // Cánh cửa sắt khóa phòng Kho Báu có ổ khóa vàng nổi bật
+                    const doorGroup = new THREE.Group();
+                    const gate = new THREE.Mesh(
+                        new THREE.BoxGeometry(TILE_SIZE, 4.5, 0.8),
+                        new THREE.MeshStandardMaterial({ color: 0x3f3f46, metalness: 0.85, roughness: 0.3 })
+                    );
+                    doorGroup.add(gate);
+
+                    // Ổ khóa vàng lớn giữa cửa
+                    const lockBox = new THREE.Mesh(
+                        new THREE.BoxGeometry(0.9, 1.1, 1.0),
+                        new THREE.MeshStandardMaterial({ color: 0xfacc15, emissive: 0xca8a04, metalness: 0.9 })
+                    );
+                    lockBox.position.set(0, 1.6, 0);
+                    doorGroup.add(lockBox);
+
+                    const doorLight = new THREE.PointLight(0xfacc15, 1.8, 12);
+                    doorLight.position.set(0, 2.5, -1.2);
+                    doorGroup.add(doorLight);
+
+                    doorGroup.position.set(wx, 2.25, wz);
+                    scene.add(doorGroup);
+                    doorMesh = doorGroup;
+                } else if (MAP_GRID[r][c] === 3) {
+                    // Rương vàng phát sáng bên trong phòng Kho Báu
+                    const chestGroup = new THREE.Group();
+                    const chestBox = new THREE.Mesh(
+                        new THREE.BoxGeometry(2.2, 1.4, 1.5),
+                        new THREE.MeshStandardMaterial({ color: 0xd97706, emissive: 0x78350f, roughness: 0.3, metalness: 0.8 })
+                    );
+                    chestGroup.add(chestBox);
+
+                    const warehouseLight = new THREE.PointLight(0xfbbf24, 3.5, 18);
+                    warehouseLight.position.set(0, 2.5, 0);
+                    chestGroup.add(warehouseLight);
+
+                    chestGroup.position.set(wx, 0.7, wz);
+                    scene.add(chestGroup);
+                    window.treasureChest = chestGroup;
+                }
+            }
+        }
+
+        // ==========================================
+        // 5. MÔ HÌNH 3D TỪNG LOẠI VẬT PHẨM, CHÌA KHÓA TREO, BẪY TRÓI & QUÁI VẬT
+        // ==========================================
+        const itemsList = [];
+        const trapsList = [];
+        const monstersList = [];
+        const otherPlayersMeshes = {};
+        let hangingKeyItem = null;
+
+        // Tạo mô hình 3D trực quan theo đúng hình dáng từng vật phẩm
+        function createCustomItemMesh(typeId) {
+            const group = new THREE.Group();
+
+            if (typeId === 'weapon') {
+                // Hình dáng Súng Lục (Nòng súng + Tay cầm)
+                const barrel = new THREE.Mesh(
+                    new THREE.BoxGeometry(0.18, 0.22, 0.75),
+                    new THREE.MeshStandardMaterial({ color: 0x374151, metalness: 0.85, roughness: 0.2 })
+                );
+                barrel.position.set(0, 0.15, 0.1);
+                const grip = new THREE.Mesh(
+                    new THREE.BoxGeometry(0.16, 0.42, 0.22),
+                    new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.8 })
+                );
+                grip.position.set(0, -0.1, -0.15);
+                grip.rotation.x = 0.25;
+                group.add(barrel, grip);
+
+                const glow = new THREE.PointLight(0xef4444, 1.0, 5);
+                group.add(glow);
+            } else if (typeId === 'radar') {
+                // Hình dáng Máy Dò Nhịp Tim (Màn hình radar xanh + Ăng-ten)
+                const body = new THREE.Mesh(
+                    new THREE.BoxGeometry(0.45, 0.55, 0.15),
+                    new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.6 })
+                );
+                const screen = new THREE.Mesh(
+                    new THREE.PlaneGeometry(0.35, 0.35),
+                    new THREE.MeshBasicMaterial({ color: 0x06b6d4 })
+                );
+                screen.position.z = 0.08;
+                const antenna = new THREE.Mesh(
+                    new THREE.CylinderGeometry(0.02, 0.02, 0.35),
+                    new THREE.MeshStandardMaterial({ color: 0x94a3b8 })
+                );
+                antenna.position.set(0.15, 0.4, 0);
+                group.add(body, screen, antenna);
+
+                const glow = new THREE.PointLight(0x06b6d4, 1.0, 5);
+                group.add(glow);
+            } else if (typeId === 'heal') {
+                // Hình dáng Lọ Thuốc Hồi Máu / Chữ thập y tế xanh ngọc
+                const bottle = new THREE.Mesh(
+                    new THREE.CylinderGeometry(0.22, 0.22, 0.55, 12),
+                    new THREE.MeshStandardMaterial({ color: 0x10b981, emissive: 0x059669, emissiveIntensity: 0.6, transparent: true, opacity: 0.9 })
+                );
+                const cap = new THREE.Mesh(
+                    new THREE.CylinderGeometry(0.14, 0.14, 0.15, 12),
+                    new THREE.MeshStandardMaterial({ color: 0xf8fafc })
+                );
+                cap.position.y = 0.35;
+                group.add(bottle, cap);
+
+                const glow = new THREE.PointLight(0x10b981, 1.0, 5);
+                group.add(glow);
+            } else if (typeId === 'flare') {
+                // Hình dáng Đèn Pin Siêu Sáng (Thân đèn + Chóa đèn phát sáng)
+                const handle = new THREE.Mesh(
+                    new THREE.CylinderGeometry(0.1, 0.1, 0.65, 12),
+                    new THREE.MeshStandardMaterial({ color: 0x18181b, metalness: 0.7 })
+                );
+                handle.rotation.x = Math.PI / 2;
+                const head = new THREE.Mesh(
+                    new THREE.CylinderGeometry(0.2, 0.11, 0.22, 12),
+                    new THREE.MeshStandardMaterial({ color: 0xf59e0b, metalness: 0.8 })
+                );
+                head.rotation.x = Math.PI / 2;
+                head.position.z = 0.35;
+                const lens = new THREE.Mesh(
+                    new THREE.CircleGeometry(0.18, 12),
+                    new THREE.MeshBasicMaterial({ color: 0xfef08a })
+                );
+                lens.position.z = 0.47;
+                group.add(handle, head, lens);
+
+                const glow = new THREE.PointLight(0xf59e0b, 1.2, 6);
+                group.add(glow);
+            } else if (typeId === 'key') {
+                // Hình dáng Chìa Khóa Vàng treo lơ lửng trên dây xích từ trần hầm
+                const chain = new THREE.Mesh(
+                    new THREE.CylinderGeometry(0.02, 0.02, 2.2, 6),
+                    new THREE.MeshStandardMaterial({ color: 0x71717a, metalness: 0.9 })
+                );
+                chain.position.y = 1.1;
+
+                const bow = new THREE.Mesh(
+                    new THREE.TorusGeometry(0.22, 0.05, 8, 16),
+                    new THREE.MeshStandardMaterial({ color: 0xfacc15, emissive: 0xca8a04, emissiveIntensity: 0.8, metalness: 0.9 })
+                );
+                bow.position.y = 0.15;
+
+                const shaft = new THREE.Mesh(
+                    new THREE.CylinderGeometry(0.04, 0.04, 0.65, 8),
+                    new THREE.MeshStandardMaterial({ color: 0xfacc15, emissive: 0xca8a04, emissiveIntensity: 0.8, metalness: 0.9 })
+                );
+                shaft.position.y = -0.35;
+
+                const bit1 = new THREE.Mesh(
+                    new THREE.BoxGeometry(0.18, 0.08, 0.05),
+                    new THREE.MeshStandardMaterial({ color: 0xfacc15, emissive: 0xca8a04 })
+                );
+                bit1.position.set(0.1, -0.55, 0);
+
+                group.add(chain, bow, shaft, bit1);
+
+                const keyLight = new THREE.PointLight(0xfacc15, 2.2, 10);
+                keyLight.position.set(0, -0.2, 0);
+                group.add(keyLight);
+            }
+
+            return group;
+        }
+
+        const ITEM_TYPES = [
+            { id: 'weapon', name: 'Súng Lục (+10 Đạn)', icon: '🔫' },
+            { id: 'radar', name: 'Máy Dò Nhịp Tim (5s)', icon: '📡' },
+            { id: 'heal', name: 'Thuốc Hồi Máu (+30 HP)', icon: '💊' },
+            { id: 'flare', name: 'Đèn Pin Siêu Sáng (8s)', icon: '⚡' }
+        ];
+
+        function spawnHangingKey() {
+            // Treo chìa khóa tại một vị trí ngẫu nhiên sâu bên trong các ngách hầm (cách xa điểm spawn đầu)
+            const candidateTiles = WALKABLE_TILES.filter(t => t.r >= 6 && t.r <= 22);
+            const chosenTile = candidateTiles[Math.floor(Math.random() * candidateTiles.length)];
+
+            if (!hangingKeyItem) {
+                const mesh = createCustomItemMesh('key');
+                mesh.position.set(chosenTile.x, 2.3, chosenTile.z);
+                scene.add(mesh);
+                hangingKeyItem = { mesh, x: chosenTile.x, z: chosenTile.z, active: true };
+            } else {
+                // Di chuyển chìa khóa sang vị trí ngẫu nhiên mới và hiện lại
+                hangingKeyItem.x = chosenTile.x;
+                hangingKeyItem.z = chosenTile.z;
+                hangingKeyItem.mesh.position.set(chosenTile.x, 2.3, chosenTile.z);
+                hangingKeyItem.active = true;
+                hangingKeyItem.mesh.visible = true;
+            }
+        }
+
+        // Đặt lại trạng thái khóa cửa phòng Kho Báu & sinh chìa khóa ngẫu nhiên mới
+        function resetTreasureRoomAndKey() {
+            isTreasureRoomUnlocked = false;
+            playerState.inventory.hasKey = false;
+            if (doorMesh) doorMesh.visible = true;
+            if (doorGridCoords.r !== -1) {
+                MAP_GRID[doorGridCoords.r][doorGridCoords.c] = 4;
+            }
+            spawnHangingKey();
+            updateHUD();
+        }
+
+        function spawnRandomItems() {
+            // Rải 34 vật phẩm ngẫu nhiên khắp mê cung rộng lớn
+            for (let i = 0; i < 34; i++) {
+                const tile = WALKABLE_TILES[Math.floor(Math.random() * WALKABLE_TILES.length)];
+                const type = ITEM_TYPES[Math.floor(Math.random() * ITEM_TYPES.length)];
+                
+                const mesh = createCustomItemMesh(type.id);
+                mesh.position.set(tile.x, 1.1, tile.z);
+                scene.add(mesh);
+
+                itemsList.push({ mesh, type, active: true, respawnTimer: 0 });
+            }
+        }
+
+        function spawnTraps() {
+            // Đa dạng 3 thể loại bẫy: 'root' (Bẫy kẹp trói 2s), 'mine' (Bẫy mìn nổ hất tung), 'gas' (Bẫy khí độc)
+            const trapVariants = ['root', 'mine', 'gas'];
+            for (let i = 0; i < 34; i++) {
+                const tile = WALKABLE_TILES[Math.floor(Math.random() * WALKABLE_TILES.length)];
+                if (SPAWN_POINTS.some(sp => sp.distanceTo(new THREE.Vector3(tile.x, 1.7, tile.z)) < 5)) continue;
+
+                const trapType = trapVariants[i % trapVariants.length];
+                const trapGroup = new THREE.Group();
+
+                if (trapType === 'root') {
+                    // 1. Bẫy kẹp sắt trói chân 2 giây
+                    const base = new THREE.Mesh(
+                        new THREE.CylinderGeometry(0.55, 0.6, 0.06, 12),
+                        new THREE.MeshStandardMaterial({ color: 0x450a0a, emissive: 0x7f1d1d, roughness: 0.4 })
+                    );
+                    trapGroup.add(base);
+                    for (let s = 0; s < 6; s++) {
+                        const angle = (s / 6) * Math.PI * 2;
+                        const spike = new THREE.Mesh(
+                            new THREE.ConeGeometry(0.07, 0.25, 5),
+                            new THREE.MeshStandardMaterial({ color: 0xd4d4d8, metalness: 0.9 })
+                        );
+                        spike.position.set(Math.cos(angle) * 0.4, 0.12, Math.sin(angle) * 0.4);
+                        trapGroup.add(spike);
+                    }
+                } else if (trapType === 'mine') {
+                    // 2. Bẫy mìn nổ phát sáng đỏ cam dưới đất
+                    const disc = new THREE.Mesh(
+                        new THREE.CylinderGeometry(0.45, 0.5, 0.1, 14),
+                        new THREE.MeshStandardMaterial({ color: 0x27272a, metalness: 0.8 })
+                    );
+                    const core = new THREE.Mesh(
+                        new THREE.SphereGeometry(0.16, 8, 8),
+                        new THREE.MeshBasicMaterial({ color: 0xf97316 })
+                    );
+                    core.position.y = 0.08;
+                    trapGroup.add(disc, core);
+                } else {
+                    // 3. Bẫy khí độc rò rỉ xanh lục
+                    const vent = new THREE.Mesh(
+                        new THREE.CylinderGeometry(0.5, 0.55, 0.05, 12),
+                        new THREE.MeshStandardMaterial({ color: 0x064e3b, emissive: 0x059669 })
+                    );
+                    const cloud = new THREE.Mesh(
+                        new THREE.SphereGeometry(0.45, 8, 8),
+                        new THREE.MeshBasicMaterial({ color: 0x10b981, transparent: true, opacity: 0.35 })
+                    );
+                    cloud.position.y = 0.35;
+                    trapGroup.add(vent, cloud);
+                }
+
+                trapGroup.position.set(tile.x, 0.03, tile.z);
+                scene.add(trapGroup);
+                trapsList.push({ mesh: trapGroup, type: trapType, x: tile.x, z: tile.z, cooldown: 0 });
+            }
+        }
+
+        function createMonsterMesh() {
+            const group = new THREE.Group();
+            const body = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.35, 0.6, 2.6, 8),
+                new THREE.MeshStandardMaterial({ color: 0x111111, roughness: 0.9 })
+            );
+            body.position.y = 1.3;
+            group.add(body);
+
+            // Cánh tay dài của quái vật để vung tấn công
+            const armMat = new THREE.MeshStandardMaterial({ color: 0x18181b });
+            const armL = new THREE.Mesh(new THREE.BoxGeometry(0.15, 1.3, 0.15), armMat);
+            const armR = new THREE.Mesh(new THREE.BoxGeometry(0.15, 1.3, 0.15), armMat);
+            armL.position.set(-0.55, 1.4, 0.2);
+            armR.position.set(0.55, 1.4, 0.2);
+            group.add(armL, armR);
+            group.userData.arms = [armL, armR];
+
+            const eyeMat = new THREE.MeshBasicMaterial({ color: 0xff0000 });
+            const eyeL = new THREE.Mesh(new THREE.SphereGeometry(0.09, 8, 8), eyeMat);
+            const eyeR = new THREE.Mesh(new THREE.SphereGeometry(0.09, 8, 8), eyeMat);
+            eyeL.position.set(-0.16, 2.2, 0.35);
+            eyeR.position.set(0.16, 2.2, 0.35);
+            group.add(eyeL, eyeR);
+
+            const mLight = new THREE.PointLight(0xdc2626, 1.5, 8);
+            mLight.position.set(0, 2, 0.5);
+            group.add(mLight);
+
+            return group;
+        }
+
+        function spawnMonsters() {
+            // Tăng số lượng lên 14 quái vật tuần tra khắp các ngách mê cung
+            for (let i = 0; i < 14; i++) {
+                const tile = WALKABLE_TILES[Math.floor(Math.random() * WALKABLE_TILES.length)];
+                if (SPAWN_POINTS.some(sp => sp.distanceTo(new THREE.Vector3(tile.x, 1.7, tile.z)) < 9)) continue;
+
+                const mesh = createMonsterMesh();
+                mesh.position.set(tile.x, 0, tile.z);
+                scene.add(mesh);
+
+                monstersList.push({
+                    id: 'monster_' + i,
+                    mesh,
+                    hp: 100,
+                    alive: true,
+                    respawnTimer: 0,
+                    dir: Math.random() * Math.PI * 2,
+                    attackCooldown: 0
+                });
+            }
+        }
+
+        spawnHangingKey();
+        spawnRandomItems();
+        spawnTraps();
+        spawnMonsters();
+
+        // ==========================================
+        // 6. TRẠNG THÁI NGƯỜI CHƠI & ĐIỀU KHIỂN
+        // ==========================================
+        const playerState = {
+            id: 'local_' + Math.random().toString(36).substr(2, 6),
+            name: 'Thợ Mỏ',
+            hp: 100,
+            maxHp: 100,
+            stamina: 100,
+            isDead: false,
+            yaw: Math.PI,
+            pitch: 0,
+            posY: 1.7,
+            velY: 0,
+            isGrounded: true,
+            inventory: {
+                ammo: 0,
+                radar: 1,
+                heal: 1,
+                flare: 0,
+                hasKey: false
+            },
+            radarActiveUntil: 0,
+            flareActiveUntil: 0,
+            rootedUntil: 0, // Thời điểm hết bị bẫy trói chân
+            poisonedUntil: 0,
+            lastPoisonTick: 0
+        };
+
+        function addLog(msg, colorClass = 'text-zinc-300') {
+            const logEl = document.getElementById('event-log');
+            const div = document.createElement('div');
+            div.className = colorClass;
+            div.textContent = msg;
+            logEl.prepend(div);
+            if (logEl.children.length > 15) {
+                logEl.removeChild(logEl.lastChild);
+            }
+        }
+
+        function updateHUD() {
+            document.getElementById('hud-player-name').textContent = playerState.name;
+            document.getElementById('hud-hp-text').textContent = `${Math.max(0, playerState.hp)} / ${playerState.maxHp} HP`;
+            document.getElementById('hud-hp-bar').style.width = `${Math.max(0, playerState.hp)}%`;
+            document.getElementById('hud-stamina-bar').style.width = `${Math.max(0, playerState.stamina)}%`;
+
+            document.getElementById('count-ammo').textContent = `Đạn: ${playerState.inventory.ammo}`;
+            document.getElementById('count-radar').textContent = playerState.inventory.radar;
+            document.getElementById('count-heal').textContent = playerState.inventory.heal;
+            document.getElementById('count-flare').textContent = playerState.inventory.flare;
+            document.getElementById('count-key').textContent = playerState.inventory.hasKey ? '1' : '0';
+
+            // Hiển thị trạng thái chìa khóa & trạng thái bị trói
+            const keyStatusEl = document.getElementById('key-status');
+            if (playerState.inventory.hasKey) {
+                keyStatusEl.textContent = "🗝️ Đã có Chìa Khóa!";
+                keyStatusEl.className = "text-yellow-400 font-bold";
+            } else {
+                keyStatusEl.textContent = "🗝️ Chưa có chìa";
+                keyStatusEl.className = "text-zinc-500 font-semibold";
+            }
+
+            const trapStatusEl = document.getElementById('trap-status');
+            if (Date.now() < playerState.rootedUntil) {
+                trapStatusEl.textContent = "⛓️ ĐANG BỊ TRÓI!";
+                trapStatusEl.classList.remove('hidden');
+            } else if (Date.now() < playerState.poisonedUntil) {
+                trapStatusEl.textContent = "☠️ NHIỄM ĐỘC!";
+                trapStatusEl.classList.remove('hidden');
+            } else {
+                trapStatusEl.classList.add('hidden');
+            }
+
+            // Cập nhật trạng thái từng nút bấm riêng biệt
+            const btnKey = document.getElementById('btn-use-key');
+            btnKey.disabled = !playerState.inventory.hasKey;
+            btnKey.style.opacity = playerState.inventory.hasKey ? '1' : '0.45';
+
+            const btnRadar = document.getElementById('btn-use-radar');
+            btnRadar.disabled = playerState.inventory.radar <= 0;
+            btnRadar.style.opacity = playerState.inventory.radar > 0 ? '1' : '0.45';
+
+            const btnHeal = document.getElementById('btn-use-heal');
+            btnHeal.disabled = playerState.inventory.heal <= 0 || playerState.hp >= 100;
+            btnHeal.style.opacity = (playerState.inventory.heal > 0 && playerState.hp < 100) ? '1' : '0.45';
+
+            const btnFlare = document.getElementById('btn-use-flare');
+            btnFlare.disabled = playerState.inventory.flare <= 0;
+            btnFlare.style.opacity = playerState.inventory.flare > 0 ? '1' : '0.45';
+
+            const btnShoot = document.getElementById('btn-shoot');
+            btnShoot.style.opacity = playerState.inventory.ammo > 0 ? '1' : '0.6';
+
+            const dist = Math.round(camera.position.distanceTo(TREASURE_POS));
+            document.getElementById('treasure-dist').textContent = `Kho báu: ${dist}m`;
+        }
+
+        function spawnPlayerAtRandomStart() {
+            const randomSpawn = SPAWN_POINTS[Math.floor(Math.random() * SPAWN_POINTS.length)];
+            camera.position.copy(randomSpawn);
+            playerState.hp = 100;
+            playerState.stamina = 100;
+            playerState.posY = 1.7;
+            playerState.velY = 0;
+            playerState.isGrounded = true;
+            playerState.isDead = false;
+            playerState.rootedUntil = 0;
+            playerState.poisonedUntil = 0;
+            document.getElementById('poison-overlay').style.opacity = '0';
+            playerState.yaw = Math.PI;
+            playerState.pitch = 0;
+            updateHUD();
+            addLog("📍 Bạn đã xuất hiện tại cửa hầm mới!", "text-amber-300");
+        }
+
+        function damagePlayer(amount, reason) {
+            if (playerState.isDead) return;
+            playerState.hp -= amount;
+            playSound('hurt');
+
+            const overlay = document.getElementById('damage-overlay');
+            overlay.style.opacity = '1';
+            setTimeout(() => overlay.style.opacity = '0', 220);
+
+            addLog(`⚠️ -${amount} HP (${reason})`, "text-red-400 font-semibold");
+            updateHUD();
+
+            if (playerState.hp <= 0) {
+                playerState.isDead = true;
+                // Nếu đang giữ chìa khóa mà chết thì chìa khóa sẽ treo lại vị trí cũ
+                if (playerState.inventory.hasKey && hangingKeyItem) {
+                    playerState.inventory.hasKey = false;
+                    hangingKeyItem.active = true;
+                    hangingKeyItem.mesh.visible = true;
+                    addLog("🗝️ Bạn làm rơi Chìa Khóa Hầm Mỏ!", "text-yellow-400");
+                }
+                document.getElementById('modal-title').textContent = "BẠN ĐÃ HY SINH!";
+                document.getElementById('modal-title').className = "horror-font text-4xl text-red-500 mb-2";
+                document.getElementById('modal-desc').textContent = `Nguyên nhân: ${reason}. Nhấn hồi sinh để xuất hiện tại một điểm đầu hầm bất kỳ!`;
+                document.getElementById('status-modal').classList.remove('hidden');
+                document.getElementById('status-modal').classList.add('flex');
+            }
+        }
+
+        // ==========================================
+        // 8. ĐIỀU KHIỂN DI CHUYỂN, NHẢY, CHẠY NHANH & XOAY CAMERA (TOUCH + BÀN PHÍM)
+        // ==========================================
+        const moveInput = { forward: false, backward: false, left: false, right: false, sprint: false };
+
+        function triggerJump() {
+            if (playerState.isDead) return;
+            if (Date.now() < playerState.rootedUntil) {
+                addLog("⛓️ Bạn đang bị trói chân, không thể nhảy!", "text-red-400");
+                return;
+            }
+            if (playerState.isGrounded) {
+                playerState.velY = 6.8;
+                playerState.isGrounded = false;
+            }
+        }
+
+        function bindTouchButton(btnId, key) {
+            const btn = document.getElementById(btnId);
+            const start = (e) => { e.preventDefault(); moveInput[key] = true; };
+            const end = (e) => { e.preventDefault(); moveInput[key] = false; };
+            btn.addEventListener('touchstart', start, { passive: false });
+            btn.addEventListener('touchend', end, { passive: false });
+            btn.addEventListener('touchcancel', end, { passive: false });
+            btn.addEventListener('mousedown', start);
+            btn.addEventListener('mouseup', end);
+            btn.addEventListener('mouseleave', end);
+        }
+
+        bindTouchButton('btn-up', 'forward');
+        bindTouchButton('btn-down', 'backward');
+        bindTouchButton('btn-left', 'left');
+        bindTouchButton('btn-right', 'right');
+        bindTouchButton('btn-sprint', 'sprint');
+
+        const jumpBtn = document.getElementById('btn-jump');
+        jumpBtn.addEventListener('touchstart', (e) => { e.preventDefault(); triggerJump(); }, { passive: false });
+        jumpBtn.addEventListener('mousedown', (e) => { e.preventDefault(); triggerJump(); });
+
+        // Nút bật/tắt chế độ Toàn Màn Hình cho điện thoại & PC
+        document.getElementById('btn-fullscreen').addEventListener('click', () => {
+            const docEl = document.documentElement;
+            if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+                if (docEl.requestFullscreen) docEl.requestFullscreen().catch(() => {});
+                else if (docEl.webkitRequestFullscreen) docEl.webkitRequestFullscreen();
+                document.getElementById('fullscreen-label').textContent = "Thu nhỏ";
+            } else {
+                if (document.exitFullscreen) document.exitFullscreen().catch(() => {});
+                else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+                document.getElementById('fullscreen-label').textContent = "Toàn màn hình";
+            }
+        });
+
+        // Bàn phím WASD / Mũi tên / Shift / Space cho PC
+        window.addEventListener('keydown', (e) => {
+            if (e.code === 'KeyW' || e.code === 'ArrowUp') moveInput.forward = true;
+            if (e.code === 'KeyS' || e.code === 'ArrowDown') moveInput.backward = true;
+            if (e.code === 'KeyA' || e.code === 'ArrowLeft') moveInput.left = true;
+            if (e.code === 'KeyD' || e.code === 'ArrowRight') moveInput.right = true;
+            if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') moveInput.sprint = true;
+            if (e.code === 'Space') triggerJump();
+            if (e.code === 'KeyF') document.getElementById('btn-shoot').click();
+        });
+        window.addEventListener('keyup', (e) => {
+            if (e.code === 'KeyW' || e.code === 'ArrowUp') moveInput.forward = false;
+            if (e.code === 'KeyS' || e.code === 'ArrowDown') moveInput.backward = false;
+            if (e.code === 'KeyA' || e.code === 'ArrowLeft') moveInput.left = false;
+            if (e.code === 'KeyD' || e.code === 'ArrowRight') moveInput.right = false;
+            if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') moveInput.sprint = false;
+        });
+
+        // Hỗ trợ cảm ứng đa điểm trên điện thoại: 1 ngón bấm nút di chuyển, 1 ngón vuốt màn hình xoay góc nhìn
+        let lookTouchId = null;
+        let prevTouchX = 0, prevTouchY = 0;
+
+        canvas.addEventListener('touchstart', (e) => {
+            if (lookTouchId === null && e.changedTouches.length > 0) {
+                const t = e.changedTouches[0];
+                lookTouchId = t.identifier;
+                prevTouchX = t.clientX;
+                prevTouchY = t.clientY;
+            }
+        }, { passive: true });
+
+        canvas.addEventListener('touchmove', (e) => {
+            if (lookTouchId === null) return;
+            for (let i = 0; i < e.changedTouches.length; i++) {
+                const t = e.changedTouches[i];
+                if (t.identifier === lookTouchId) {
+                    const dx = t.clientX - prevTouchX;
+                    const dy = t.clientY - prevTouchY;
+                    prevTouchX = t.clientX;
+                    prevTouchY = t.clientY;
+
+                    playerState.yaw -= dx * 0.0055;
+                    playerState.pitch = Math.max(-Math.PI / 3, Math.min(Math.PI / 3, playerState.pitch - dy * 0.004));
+                    break;
+                }
+            }
+        }, { passive: true });
+
+        canvas.addEventListener('touchend', (e) => {
+            for (let i = 0; i < e.changedTouches.length; i++) {
+                if (e.changedTouches[i].identifier === lookTouchId) {
+                    lookTouchId = null;
+                    break;
+                }
+            }
+        });
+
+        // Hỗ trợ chuột kéo trên máy tính
+        let isMouseDragging = false;
+        canvas.addEventListener('mousedown', (e) => { isMouseDragging = true; prevTouchX = e.clientX; prevTouchY = e.clientY; });
+        window.addEventListener('mousemove', (e) => {
+            if (!isMouseDragging) return;
+            playerState.yaw -= (e.clientX - prevTouchX) * 0.004;
+            playerState.pitch = Math.max(-Math.PI / 3, Math.min(Math.PI / 3, playerState.pitch - (e.clientY - prevTouchY) * 0.003));
+            prevTouchX = e.clientX; prevTouchY = e.clientY;
+        });
+        window.addEventListener('mouseup', () => { isMouseDragging = false; });
+
+        // Kiểm tra va chạm tường hầm mỏ
+        function checkWallCollision(x, z) {
+            const margin = 0.85;
+            const checkPoints = [
+                [x + margin, z + margin], [x - margin, z + margin],
+                [x + margin, z - margin], [x - margin, z - margin]
+            ];
+            for (const [px, pz] of checkPoints) {
+                const col = Math.round(px / TILE_SIZE + MAP_GRID[0].length / 2);
+                const row = Math.round(pz / TILE_SIZE + MAP_GRID.length / 2);
+                if (row < 0 || row >= MAP_GRID.length || col < 0 || col >= MAP_GRID[0].length) return true;
+                if (MAP_GRID[row][col] === 1 || MAP_GRID[row][col] === 4) return true;
+            }
+            return false;
+        }
+
+        // ==========================================
+        // 9. ĐỒNG BỘ NHIỀU NGƯỜI CHƠI & TÊN NHÂN VẬT TRÊN ĐẦU
+        // ==========================================
+        function createNameTagSprite(name) {
+            const c = document.createElement('canvas');
+            c.width = 256;
+            c.height = 64;
+            const ctx = c.getContext('2d');
+
+            ctx.fillStyle = 'rgba(9, 9, 11, 0.82)';
+            ctx.beginPath();
+            ctx.roundRect(16, 10, 224, 44, 14);
+            ctx.fill();
+
+            ctx.strokeStyle = 'rgba(250, 204, 21, 0.8)';
+            ctx.lineWidth = 3;
+            ctx.stroke();
+
+            ctx.fillStyle = '#fef08a';
+            ctx.font = 'bold 24px Inter, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(name, 128, 33);
+
+            const tex = new THREE.CanvasTexture(c);
+            const mat = new THREE.SpriteMaterial({ map: tex, transparent: true });
+            const sprite = new THREE.Sprite(mat);
+            sprite.scale.set(2.2, 0.55, 1);
+            sprite.position.set(0, 2.35, 0);
+            return sprite;
+        }
+
+        function createOtherPlayerAvatar(name) {
+            const group = new THREE.Group();
+            // Thân người chơi khác mặc đồ thợ mỏ
+            const torso = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.35, 0.35, 1.3, 10),
+                new THREE.MeshStandardMaterial({ color: 0x2563eb })
+            );
+            torso.position.y = 0.9;
+            group.add(torso);
+
+            // Đầu & Mũ bảo hộ có đèn
+            const head = new THREE.Mesh(
+                new THREE.SphereGeometry(0.28, 10, 10),
+                new THREE.MeshStandardMaterial({ color: 0xfcd34d })
+            );
+            head.position.y = 1.75;
+            group.add(head);
+
+            // Bảng tên nhân vật nổi trên đầu người chơi khác
+            const nameSprite = createNameTagSprite(name);
+            group.add(nameSprite);
+
+            // Đèn pin nhỏ trên mũ người chơi khác
+            const pLight = new THREE.PointLight(0x93c5fd, 1.2, 7);
+            pLight.position.set(0, 1.8, 0.3);
+            group.add(pLight);
+
+            group.userData = { name, nameSprite };
+            scene.add(group);
+            return group;
+        }
+
+        // Bot thợ mỏ tự động chạy trong hầm (để map luôn sống động kể cả khi bạn test 1 mình trên GitHub)
+        const aiBots = [
+            { id: 'bot_1', name: 'Thợ Mỏ Hùng', pos: SPAWN_POINTS[1].clone(), dir: Math.PI },
+            { id: 'bot_2', name: 'Thợ Mỏ Lan', pos: SPAWN_POINTS[2].clone(), dir: Math.PI }
+        ];
+        aiBots.forEach(b => {
+            otherPlayersMeshes[b.id] = createOtherPlayerAvatar(b.name);
+        });
+
+        let lastSyncTime = 0;
+        function syncMultiplayerState() {
+            if (!isMultiplayerReady || !db || !currentUser) return;
+            const now = Date.now();
+            if (now - lastSyncTime < 150) return; // Đồng bộ ~7 lần/giây
+            lastSyncTime = now;
+
+            const playerRef = doc(db, 'artifacts', appId, 'public', 'data', 'players', currentUser.uid);
+            setDoc(playerRef, {
+                name: playerState.name,
+                x: camera.position.x,
+                y: camera.position.y,
+                z: camera.position.z,
+                yaw: playerState.yaw,
+                hp: playerState.hp,
+                isDead: playerState.isDead,
+                updatedAt: serverTimestamp()
+            }, { merge: true }).catch(() => {});
+        }
+
+        function listenOtherPlayers() {
+            if (!isMultiplayerReady || !db || !currentUser) return;
+            const playersCol = collection(db, 'artifacts', appId, 'public', 'data', 'players');
+            onSnapshot(playersCol, (snapshot) => {
+                let activeCount = 1;
+                snapshot.forEach((docSnap) => {
+                    const id = docSnap.id;
+                    if (id === currentUser.uid) return;
+                    const data = docSnap.data();
+                    if (!data || data.isDead) {
+                        if (otherPlayersMeshes[id]) otherPlayersMeshes[id].visible = false;
+                        return;
+                    }
+                    activeCount++;
+                    if (!otherPlayersMeshes[id]) {
+                        otherPlayersMeshes[id] = createOtherPlayerAvatar(data.name || 'Thợ Mỏ');
+                    }
+                    const avatar = otherPlayersMeshes[id];
+                    avatar.visible = true;
+                    const newName = data.name || 'Thợ Mỏ';
+                    if (avatar.userData.name !== newName) {
+                        avatar.userData.name = newName;
+                        if (avatar.userData.nameSprite) avatar.remove(avatar.userData.nameSprite);
+                        const newSprite = createNameTagSprite(newName);
+                        avatar.add(newSprite);
+                        avatar.userData.nameSprite = newSprite;
+                    }
+                    avatar.position.set(data.x || 0, 0, data.z || 0);
+                    avatar.rotation.y = data.yaw || 0;
+                });
+                document.getElementById('online-count').textContent = `🟢 ${activeCount + aiBots.length} thợ mỏ`;
+            }, (err) => console.warn("Sync listener error:", err));
+
+            window.addEventListener('beforeunload', () => {
+                if (currentUser && db) {
+                    deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'players', currentUser.uid)).catch(() => {});
+                }
+            });
+        }
+
+        // Hiển thị khung định vị xuyên tường khi bật Radar 5 giây
+        function updateRadarMarkers() {
+            const container = document.getElementById('radar-markers-container');
+            container.innerHTML = '';
+            if (Date.now() > playerState.radarActiveUntil) return;
+
+            Object.entries(otherPlayersMeshes).forEach(([id, mesh]) => {
+                if (!mesh.visible) return;
+                const worldPos = mesh.position.clone().add(new THREE.Vector3(0, 1.5, 0));
+                const projected = worldPos.project(camera);
+
+                if (projected.z < 1) {
+                    const x = (projected.x * 0.5 + 0.5) * window.innerWidth;
+                    const y = (-projected.y * 0.5 + 0.5) * window.innerHeight;
+                    const dist = Math.round(camera.position.distanceTo(mesh.position));
+
+                    const marker = document.createElement('div');
+                    marker.className = "absolute -translate-x-1/2 -translate-y-1/2 bg-cyan-950/90 border-2 border-cyan-400 text-cyan-200 px-2.5 py-1 rounded-lg text-xs font-bold shadow-[0_0_15px_#06b6d4]";
+                    marker.style.left = `${x}px`;
+                    marker.style.top = `${y}px`;
+                    marker.innerHTML = `👤 ${mesh.userData.name} <span class="text-amber-300">(${dist}m)</span>`;
+                    container.appendChild(marker);
+                }
+            });
+        }
+
+        // ==========================================
+        // 10. VÒNG LẶP GAME CHÍNH (GAME LOOP)
+        // ==========================================
+        let gameStarted = false;
+        const clock = new THREE.Clock();
+
+        function animate() {
+            requestAnimationFrame(animate);
+            const dt = Math.min(clock.getDelta(), 0.1);
+
+            if (window.treasureChest) {
+                window.treasureChest.rotation.y += dt * 1.2;
+            }
+
+            if (gameStarted && !playerState.isDead) {
+                camera.rotation.order = 'YXZ';
+                camera.rotation.y = playerState.yaw;
+                camera.rotation.x = playerState.pitch;
+
+                // Kiểm tra xem người chơi có đang bị bẫy trói chân trong 2 giây không
+                const isRooted = Date.now() < playerState.rootedUntil;
+                const isMoving = moveInput.forward || moveInput.backward || moveInput.left || moveInput.right;
+                const isSprinting = moveInput.sprint && isMoving && playerState.stamina > 0 && !isRooted;
+
+                if (isSprinting) {
+                    playerState.stamina = Math.max(0, playerState.stamina - 28 * dt);
+                } else {
+                    playerState.stamina = Math.min(100, playerState.stamina + 16 * dt);
+                }
+
+                // Vật lý nhảy & trọng lực
+                if (!playerState.isGrounded) {
+                    playerState.velY -= 18.0 * dt;
+                    playerState.posY += playerState.velY * dt;
+                    if (playerState.posY <= 1.7) {
+                        playerState.posY = 1.7;
+                        playerState.velY = 0;
+                        playerState.isGrounded = true;
+                    }
+                }
+
+                if (!isRooted) {
+                    const moveSpeed = (isSprinting ? 11.4 : 7.0) * dt;
+                    const forwardVec = new THREE.Vector3(-Math.sin(playerState.yaw), 0, -Math.cos(playerState.yaw));
+                    const rightVec = new THREE.Vector3(Math.cos(playerState.yaw), 0, -Math.sin(playerState.yaw));
+
+                    let moveX = 0, moveZ = 0;
+                    if (moveInput.forward) { moveX += forwardVec.x * moveSpeed; moveZ += forwardVec.z * moveSpeed; }
+                    if (moveInput.backward) { moveX -= forwardVec.x * moveSpeed; moveZ -= forwardVec.z * moveSpeed; }
+                    if (moveInput.left) { moveX -= rightVec.x * moveSpeed; moveZ -= rightVec.z * moveSpeed; }
+                    if (moveInput.right) { moveX += rightVec.x * moveSpeed; moveZ += rightVec.z * moveSpeed; }
+
+                    if (!checkWallCollision(camera.position.x + moveX, camera.position.z)) {
+                        camera.position.x += moveX;
+                    }
+                    if (!checkWallCollision(camera.position.x, camera.position.z + moveZ)) {
+                        camera.position.z += moveZ;
+                    }
+
+                    if (playerState.isGrounded) {
+                        if (moveX !== 0 || moveZ !== 0) {
+                            const bobFreq = isSprinting ? 0.018 : 0.012;
+                            camera.position.y = 1.7 + Math.sin(Date.now() * bobFreq) * 0.07;
+                        } else {
+                            camera.position.y = 1.7;
+                        }
+                    } else {
+                        camera.position.y = playerState.posY;
+                    }
+                } else {
+                    camera.position.y = 1.52; // Hạ thấp góc nhìn khi bị bẫy kẹp trói chân
+                }
+
+                // Kiểm tra nhặt Chìa Khóa treo trong hầm
+                if (hangingKeyItem && hangingKeyItem.active) {
+                    hangingKeyItem.mesh.rotation.y += dt * 1.8;
+                    const distKey = Math.hypot(camera.position.x - hangingKeyItem.x, camera.position.z - hangingKeyItem.z);
+                    if (distKey < 1.8) {
+                        hangingKeyItem.active = false;
+                        hangingKeyItem.mesh.visible = false;
+                        playerState.inventory.hasKey = true;
+                        playSound('pickup');
+                        addLog("🗝️ BẠN ĐÃ NHẶT ĐƯỢC CHÌA KHÓA KHO BÁU!", "text-yellow-400 font-bold");
+                        updateHUD();
+                    }
+                }
+
+                // Hiển thị gợi ý khi lại gần cửa phòng Kho Báu đang khóa
+                const promptEl = document.getElementById('interact-prompt');
+                if (!isTreasureRoomUnlocked && camera.position.distanceTo(DOOR_POS) < 4.5) {
+                    promptEl.classList.remove('hidden');
+                    promptEl.textContent = playerState.inventory.hasKey
+                        ? "Nhấn nút [🗝️ Mở Cửa] để mở khóa phòng Kho Báu!"
+                        : "🔒 Phòng Kho Báu bị khóa! Hãy tìm Chìa Khóa treo quanh hầm.";
+                } else {
+                    promptEl.classList.add('hidden');
+                }
+
+                // Kiểm tra nhặt vật phẩm dọc đường (Súng lục +10 đạn, Radar 5s, Thuốc +30 HP, Đèn 8s)
+                for (const item of itemsList) {
+                    if (!item.active) {
+                        item.respawnTimer -= dt;
+                        if (item.respawnTimer <= 0) {
+                            item.active = true;
+                            item.mesh.visible = true;
+                        }
+                        continue;
+                    }
+                    item.mesh.rotation.y += dt * 1.5;
+                    const distItem = Math.hypot(camera.position.x - item.mesh.position.x, camera.position.z - item.mesh.position.z);
+                    if (distItem < 1.6) {
+                        item.active = false;
+                        item.mesh.visible = false;
+                        item.respawnTimer = 18;
+                        playSound('pickup');
+
+                        if (item.type.id === 'weapon') {
+                            playerState.inventory.ammo += 10;
+                            addLog("🔫 Nhặt được Súng Lục (+10 viên đạn)!", "text-red-300 font-semibold");
+                        } else if (item.type.id === 'radar') {
+                            playerState.inventory.radar += 1;
+                            addLog("📡 Nhặt được Máy Dò Nhịp Tim (5s)!", "text-cyan-300 font-semibold");
+                        } else if (item.type.id === 'heal') {
+                            playerState.inventory.heal += 1;
+                            addLog("💊 Nhặt được Thuốc Hồi Máu (+30 HP)!", "text-emerald-300 font-semibold");
+                        } else if (item.type.id === 'flare') {
+                            playerState.inventory.flare += 1;
+                            addLog("⚡ Nhặt được Đèn Pin Siêu Sáng (8s)!", "text-amber-300 font-semibold");
+                        }
+                        updateHUD();
+                    }
+                }
+
+                // Kiểm tra giẫm phải 3 loại bẫy dưới đất (khi đang ở mặt đất)
+                for (const trap of trapsList) {
+                    if (trap.cooldown > 0) {
+                        trap.cooldown -= dt;
+                        continue;
+                    }
+                    const dx = camera.position.x - trap.x;
+                    const dz = camera.position.z - trap.z;
+                    if (playerState.isGrounded && Math.hypot(dx, dz) < 0.85) {
+                        trap.cooldown = 6.0;
+                        if (trap.type === 'root') {
+                            playerState.rootedUntil = Date.now() + 2000; // Trói chân 2 giây
+                            damagePlayer(15, "Dính bẫy kẹp trói chân 2 giây");
+                        } else if (trap.type === 'mine') {
+                            playerState.velY = 8.5; // Hất tung lên không trung
+                            playerState.isGrounded = false;
+                            damagePlayer(30, "Giẫm phải Bẫy Mìn Nổ");
+                        } else if (trap.type === 'gas') {
+                            playerState.poisonedUntil = Date.now() + 4000;
+                            playerState.lastPoisonTick = Date.now();
+                            document.getElementById('poison-overlay').style.opacity = '1';
+                            damagePlayer(10, "Hít phải Bẫy Khí Độc (4 giây)");
+                        }
+                    }
+                }
+
+                // Hiệu ứng mất máu theo thời gian khi trúng bẫy khí độc
+                if (Date.now() < playerState.poisonedUntil) {
+                    if (Date.now() - playerState.lastPoisonTick >= 1000) {
+                        playerState.lastPoisonTick = Date.now();
+                        damagePlayer(5, "Chất độc ngấm vào cơ thể");
+                    }
+                } else {
+                    document.getElementById('poison-overlay').style.opacity = '0';
+                }
+
+                // Cập nhật AI Quái vật tuần tra & tấn công người chơi
+                for (const m of monstersList) {
+                    if (!m.alive) {
+                        m.respawnTimer -= dt;
+                        if (m.respawnTimer <= 0) {
+                            m.alive = true;
+                            m.hp = 100;
+                            m.mesh.visible = true;
+                        }
+                        continue;
+                    }
+
+                    const distToPlayer = m.mesh.position.distanceTo(camera.position);
+                    let mSpeed = 3.2 * dt;
+
+                    if (distToPlayer < 13) {
+                        const angleToPlayer = Math.atan2(camera.position.x - m.mesh.position.x, camera.position.z - m.mesh.position.z);
+                        m.dir = angleToPlayer;
+                        mSpeed = 4.7 * dt;
+                    } else if (Math.random() < 0.02) {
+                        m.dir += (Math.random() - 0.5) * 1.5;
+                    }
+
+                    const nextX = m.mesh.position.x + Math.sin(m.dir) * mSpeed;
+                    const nextZ = m.mesh.position.z + Math.cos(m.dir) * mSpeed;
+
+                    if (!checkWallCollision(nextX, nextZ)) {
+                        m.mesh.position.x = nextX;
+                        m.mesh.position.z = nextZ;
+                        m.mesh.rotation.y = m.dir;
+                    } else {
+                        m.dir += Math.PI / 2;
+                    }
+
+                    // Hoạt ảnh quái vật vung tay tấn công khi áp sát
+                    if (m.attackCooldown > 0) m.attackCooldown -= dt;
+                    if (distToPlayer < 1.8) {
+                        if (m.mesh.userData.arms) {
+                            m.mesh.userData.arms[0].rotation.x = Math.sin(Date.now() * 0.02) * 1.2;
+                            m.mesh.userData.arms[1].rotation.x = -Math.sin(Date.now() * 0.02) * 1.2;
+                        }
+                        if (m.attackCooldown <= 0) {
+                            m.attackCooldown = 1.4;
+                            playSound('monster');
+                            damagePlayer(35, "Bị Quái Vật Hầm Mỏ cào trúng");
+                        }
+                    }
+                }
+
+                // Cập nhật di chuyển của Bot AI thợ mỏ
+                aiBots.forEach(bot => {
+                    const bSpeed = 3.5 * dt;
+                    const bx = bot.pos.x + Math.sin(bot.dir) * bSpeed;
+                    const bz = bot.pos.z + Math.cos(bot.dir) * bSpeed;
+                    if (!checkWallCollision(bx, bz)) {
+                        bot.pos.x = bx;
+                        bot.pos.z = bz;
+                    } else {
+                        bot.dir += (Math.random() > 0.5 ? 1 : -1) * (Math.PI / 2);
+                    }
+                    const avatar = otherPlayersMeshes[bot.id];
+                    if (avatar) {
+                        avatar.position.set(bot.pos.x, 0, bot.pos.z);
+                        avatar.rotation.y = bot.dir;
+                    }
+                });
+
+                // Kiểm tra chạm tới Rương Kho Báu bên trong phòng đã mở khóa
+                if (isTreasureRoomUnlocked && camera.position.distanceTo(TREASURE_POS) < 2.5) {
+                    playSound('win');
+                    playerState.isDead = true;
+                    // Tự động khóa cửa phòng Kho Báu lại & sinh chìa khóa ngẫu nhiên mới cho lượt tiếp theo
+                    resetTreasureRoomAndKey();
+                    addLog("🔒 Cửa phòng Kho Báu đã tự động khóa lại! Chìa khóa mới đã xuất hiện trong hầm!", "text-yellow-400 font-bold");
+
+                    document.getElementById('modal-title').textContent = "CHIẾM ĐƯỢC KHO BÁU!";
+                    document.getElementById('modal-title').className = "horror-font text-4xl text-amber-400 mb-2";
+                    document.getElementById('modal-desc').textContent = `Chúc mừng ${playerState.name}! Bạn đã chiếm được Kho Báu! Cửa phòng đã tự động khóa lại và chìa khóa mới vừa xuất hiện trong hầm.`;
+                    document.getElementById('respawn-btn').textContent = "TIẾP TỤC VÒNG MỚI";
+                    document.getElementById('status-modal').classList.remove('hidden');
+                    document.getElementById('status-modal').classList.add('flex');
+                }
+
+                updateHUD();
+                updateRadarMarkers();
+                syncMultiplayerState();
+            }
+
+            renderer.render(scene, camera);
+        }
+
+        // ==========================================
+        // 11. SỰ KIỆN NÚT BẮT ĐẦU & HỒI SINH
+        // ==========================================
+        // 11. SỰ KIỆN NÚT SỬ DỤNG VẬT PHẨM, BẮN SÚNG, BẮT ĐẦU & HỒI SINH
+        // ==========================================
+        // 1. Nút Mở Cửa Phòng Kho Báu bằng Chìa Khóa
+        document.getElementById('btn-use-key').addEventListener('click', () => {
+            if (playerState.isDead || !playerState.inventory.hasKey) return;
+            if (!isTreasureRoomUnlocked && camera.position.distanceTo(DOOR_POS) < 5.2) {
+                isTreasureRoomUnlocked = true;
+                playerState.inventory.hasKey = false;
+                if (doorMesh) doorMesh.visible = false;
+                if (doorGridCoords.r !== -1) {
+                    MAP_GRID[doorGridCoords.r][doorGridCoords.c] = 0;
+                }
+                playSound('pickup');
+                addLog("🔓 BẠN ĐÃ MỞ KHÓA CỬA PHÒNG KHO BÁU!", "text-yellow-300 font-bold");
+                updateHUD();
+            } else {
+                addLog("🗝️ Hãy lại gần cửa sắt phòng Kho Báu ở cuối hầm để mở!", "text-amber-300");
+            }
+        });
+
+        // 2. Nút Dùng Máy Dò Nhịp Tim (5 giây)
+        document.getElementById('btn-use-radar').addEventListener('click', () => {
+            if (playerState.isDead || playerState.inventory.radar <= 0) return;
+            playerState.inventory.radar -= 1;
+            playerState.radarActiveUntil = Date.now() + 5000;
+            playSound('radar');
+            const radarOverlay = document.getElementById('radar-overlay');
+            radarOverlay.style.opacity = '1';
+            setTimeout(() => {
+                if (Date.now() >= playerState.radarActiveUntil) {
+                    radarOverlay.style.opacity = '0';
+                }
+            }, 5050);
+            addLog("📡 Kích hoạt Máy Dò Nhịp Tim trong 5 giây!", "text-cyan-300 font-semibold");
+            updateHUD();
+        });
+
+        // 3. Nút Dùng Thuốc Hồi Máu (+30 HP)
+        document.getElementById('btn-use-heal').addEventListener('click', () => {
+            if (playerState.isDead || playerState.inventory.heal <= 0 || playerState.hp >= playerState.maxHp) return;
+            playerState.inventory.heal -= 1;
+            playerState.hp = Math.min(playerState.maxHp, playerState.hp + 30);
+            playSound('pickup');
+            addLog("💊 Đã dùng Thuốc Hồi Máu (+30 HP)!", "text-emerald-300 font-semibold");
+            updateHUD();
+        });
+
+        // 4. Nút Dùng Đèn Pin Siêu Sáng (8 giây)
+        document.getElementById('btn-use-flare').addEventListener('click', () => {
+            if (playerState.isDead || playerState.inventory.flare <= 0) return;
+            playerState.inventory.flare -= 1;
+            playerState.flareActiveUntil = Date.now() + 8000;
+            playSound('pickup');
+            flashLight.intensity = 6.5;
+            flashLight.distance = 55;
+            scene.fog.density = 0.022;
+            addLog("⚡ Bật Đèn Pin Siêu Sáng xua tan sương mù trong 8 giây!", "text-amber-300 font-semibold");
+            setTimeout(() => {
+                if (Date.now() >= playerState.flareActiveUntil) {
+                    flashLight.intensity = 2.5;
+                    flashLight.distance = 28;
+                    scene.fog.density = 0.068;
+                }
+            }, 8050);
+            updateHUD();
+        });
+
+        // 5. Nút Bắn Súng Lục tiêu diệt quái vật
+        document.getElementById('btn-shoot').addEventListener('click', () => {
+            if (playerState.isDead) return;
+            if (playerState.inventory.ammo <= 0) {
+                addLog("🔫 Hết đạn! Hãy tìm thêm Súng Lục dọc đường hầm.", "text-zinc-400");
+                return;
+            }
+            playerState.inventory.ammo -= 1;
+            playSound('shoot');
+
+            // Hiệu ứng chớp nòng súng
+            flashLight.intensity = 8.0;
+            setTimeout(() => {
+                flashLight.intensity = Date.now() < playerState.flareActiveUntil ? 6.5 : 2.5;
+            }, 90);
+
+            const forwardVec = new THREE.Vector3(-Math.sin(playerState.yaw), 0, -Math.cos(playerState.yaw)).normalize();
+            let hitMonster = null;
+            let closestDist = 22;
+
+            for (const m of monstersList) {
+                if (!m.alive) continue;
+                const toMonster = new THREE.Vector3(m.mesh.position.x - camera.position.x, 0, m.mesh.position.z - camera.position.z);
+                const dist = toMonster.length();
+                if (dist < closestDist) {
+                    const angle = forwardVec.angleTo(toMonster.normalize());
+                    if (angle < 0.28) {
+                        closestDist = dist;
+                        hitMonster = m;
+                    }
+                }
+            }
+
+            if (hitMonster) {
+                hitMonster.hp -= 50;
+                if (hitMonster.hp <= 0) {
+                    hitMonster.alive = false;
+                    hitMonster.mesh.visible = false;
+                    hitMonster.respawnTimer = 25;
+                    addLog("💥 BẠN ĐÃ TIÊU DIỆT QUÁI VẬT HẦM MỎ!", "text-amber-400 font-bold");
+                } else {
+                    addLog("🎯 Bắn trúng quái vật (-50 HP)!", "text-red-300");
+                }
+            } else {
+                addLog("🔫 Đoàng! Viên đạn găm vào vách đá.", "text-zinc-400");
+            }
+            updateHUD();
+        });
+
+        document.getElementById('start-game-btn').addEventListener('click', () => {
+            initAudio();
+            const inputName = document.getElementById('player-name-input').value.trim();
+            if (inputName) playerState.name = inputName;
+
+            document.getElementById('lobby-screen').classList.add('hidden');
+            document.getElementById('hud').classList.remove('hidden');
+            gameStarted = true;
+            spawnPlayerAtRandomStart();
+            listenOtherPlayers();
+        });
+
+        document.getElementById('respawn-btn').addEventListener('click', () => {
+            document.getElementById('status-modal').classList.add('hidden');
+            document.getElementById('status-modal').classList.remove('flex');
+            spawnPlayerAtRandomStart();
+        });
+
+        // Tự động điều chỉnh khung hình khi xoay điện thoại / đổi kích thước trình duyệt
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        window.onload = function () {
+            animate();
+        };
+    </script>
+</body>
+</html>
