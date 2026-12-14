@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Khu Vườn Trên Mây Của Gà</title>
+  <title>Khu Vườn Trên Mây - Sky Garden</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
   <style>
@@ -211,7 +211,7 @@
     </header>
 
     <!-- THANH TRUY CẬP NHANH: CỬA HÀNG / KHO / CHỢ / TẶNG QUÀ / QUAY SỐ / CẤP ĐỘ -->
-    <section class="grid grid-cols-3 sm:grid-cols-6 gap-1.5 sm:gap-2">
+    <section class="relative z-20 grid grid-cols-3 sm:grid-cols-6 gap-1.5 sm:gap-2">
       <button type="button" onclick="openShopModal()" class="py-2.5 px-2 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 text-white font-black text-xs shadow-md flex items-center justify-center gap-1">
         🛒 Cửa Hàng
       </button>
@@ -233,7 +233,7 @@
     </section>
 
     <!-- THANH CÔNG CỤ & CHỌN NHANH CHẬU / HẠT GIỐNG -->
-    <section id="my-garden-controls" class="bg-white/92 backdrop-blur-xl rounded-3xl p-3 shadow-lg border border-white space-y-2.5">
+    <section id="my-garden-controls" class="relative z-20 bg-white/92 backdrop-blur-xl rounded-3xl p-3 shadow-lg border border-white space-y-2.5">
       <div class="flex flex-wrap items-center gap-1.5">
         <button type="button" id="tool-pot" onclick="selectTool('pot')" class="px-3 py-2 rounded-xl font-black text-xs bg-sky-600 text-white shadow">🪴 Đặt Chậu</button>
         <button type="button" id="tool-seed" onclick="selectTool('seed')" class="px-3 py-2 rounded-xl font-black text-xs bg-slate-100 text-slate-700">🌱 Gieo Hạt</button>
@@ -248,10 +248,16 @@
         </div>
       </div>
 
-      <!-- Khung chọn nhanh tất cả Chậu hoặc tất cả Hạt giống -->
-      <div class="bg-sky-50/75 rounded-2xl p-2.5 border border-sky-100">
-        <div id="quick-selector-title" class="text-[11px] font-black text-sky-900 mb-2">🪴 Chọn loại chậu để đặt:</div>
-        <div id="quick-selector-grid" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 gap-2 max-h-44 overflow-y-auto pr-1"></div>
+      <!-- Khung hiển thị song song Chậu & Hạt Giống để chọn tức thì -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+        <div class="bg-sky-50/80 rounded-2xl p-2.5 border border-sky-200">
+          <div class="text-[11px] font-black text-sky-900 mb-2">🪴 Danh sách Chậu (Bấm chọn để đặt):</div>
+          <div id="quick-pots-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-1.5 max-h-44 overflow-y-auto pr-1"></div>
+        </div>
+        <div class="bg-emerald-50/80 rounded-2xl p-2.5 border border-emerald-200">
+          <div class="text-[11px] font-black text-emerald-900 mb-2">🌱 Danh sách Hạt Giống (Bấm chọn để gieo / Trồng tất cả):</div>
+          <div id="quick-seeds-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-1.5 max-h-44 overflow-y-auto pr-1"></div>
+        </div>
       </div>
     </section>
 
@@ -628,17 +634,23 @@
 
         <!-- Quản lý & Thêm Hạt Giống -->
         <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
-          <div class="font-black text-slate-900">🌱 Quản Lý & Thêm Hạt Giống Mới:</div>
+          <div class="font-black text-slate-900">🌱 Quản Lý, Sửa Thông Số & Thêm Hạt Giống Mới:</div>
           <div class="grid grid-cols-2 sm:grid-cols-6 gap-1.5">
             <input id="new-crop-icon" type="text" placeholder="Icon (🌺)" class="p-1.5 border rounded-lg font-bold bg-white" />
-            <input id="new-crop-name" type="text" placeholder="Tên cây" class="p-1.5 border rounded-lg font-bold bg-white" />
+            <input id="new-crop-name" type="text" placeholder="Tên cây mới" class="p-1.5 border rounded-lg font-bold bg-white" />
             <input id="new-crop-seed" type="number" placeholder="Giá hạt" class="p-1.5 border rounded-lg font-bold bg-white" />
             <input id="new-crop-sell" type="number" placeholder="Giá bán" class="p-1.5 border rounded-lg font-bold bg-white" />
             <input id="new-crop-xp" type="number" placeholder="XP" class="p-1.5 border rounded-lg font-bold bg-white" />
             <input id="new-crop-sec" type="number" placeholder="Giây chín" class="p-1.5 border rounded-lg font-bold bg-white" />
           </div>
-          <button type="button" onclick="adminAddNewCrop()" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white font-black">➕ Thêm Cây Mới</button>
-          <div id="admin-crops-table" class="space-y-1.5 max-h-52 overflow-y-auto"></div>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-[10px] font-bold text-slate-500">💡 Có thể sửa trực tiếp Icon, Tên, Giá hạt, Giá bán, XP, Giây chín của mọi cây bên dưới rồi bấm Lưu:</span>
+            <div class="flex gap-1.5">
+              <button type="button" onclick="adminAddNewCrop()" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white font-black">➕ Thêm Cây Mới</button>
+              <button type="button" onclick="adminSaveGeneral()" class="px-3 py-1.5 rounded-xl bg-indigo-600 text-white font-black">💾 Lưu Sửa Cây</button>
+            </div>
+          </div>
+          <div id="admin-crops-table" class="space-y-1.5 max-h-60 overflow-y-auto"></div>
         </div>
       </div>
     </div>
@@ -913,6 +925,12 @@
     }
 
     function redistributeCropLevels(cropsObj) {
+      if (!cropsObj || typeof cropsObj !== "object") return;
+      Object.keys(cropsObj).forEach(k => {
+        if (!cropsObj[k] || typeof cropsObj[k] !== "object") {
+          delete cropsObj[k];
+        }
+      });
       const list = Object.values(cropsObj);
       if (!list.length) return;
       list.forEach((c, idx) => {
@@ -1169,10 +1187,20 @@
           return;
         }
         const base = createDefaultState(id, loaded.userName || name || `Nông Dân #${id}`);
+        const mergedCrops = { ...base.crops };
+        if (loaded.crops && typeof loaded.crops === "object") {
+          Object.entries(loaded.crops).forEach(([k, v]) => {
+            if (v && typeof v === "object") {
+              mergedCrops[k] = v;
+            } else {
+              delete mergedCrops[k];
+            }
+          });
+        }
         state = {
           ...base,
           ...loaded,
-          crops: { ...base.crops, ...(loaded.crops || {}) },
+          crops: mergedCrops,
           storage: { ...base.storage, ...(loaded.storage || {}) },
           potInventory: { ...base.potInventory, ...(loaded.potInventory || {}) },
           config: { ...base.config, ...(loaded.config || {}) },
@@ -1182,7 +1210,11 @@
       }
 
       (state.deletedCropIds || []).forEach(cid => delete state.crops[cid]);
+      if (!Object.keys(state.crops).length) state.crops = buildDefaultCrops();
       redistributeCropLevels(state.crops);
+      if (!state.crops[state.selectedSeed]) {
+        state.selectedSeed = Object.keys(state.crops)[0];
+      }
       syncLayersWithCurrentLevel();
 
       document.getElementById("auth-screen").classList.add("hidden");
@@ -1276,6 +1308,19 @@
     // --- Đồng bộ cập nhật từ Firebase ---
     window.handleRemoteMyGardenUpdate = function (remoteData) {
       if (!state || !remoteData) return;
+
+      // Luôn kiểm tra lời mời vào phòng quay trực tuyến ngay lập tức
+      if (remoteData.pendingWheelInvite && remoteData.pendingWheelInvite.roomId) {
+        const inv = remoteData.pendingWheelInvite;
+        if (Date.now() - (inv.at || 0) < 120000 && String(inv.roomId) !== String(pendingWheelInviteRoomId)) {
+          pendingWheelInviteRoomId = String(inv.roomId);
+          const banner = document.getElementById("wheel-invite-banner");
+          const txt = document.getElementById("wheel-invite-text");
+          if (txt) txt.textContent = `🎡 ${inv.fromName || "Bạn bè"} mời bạn vào phòng quay #${inv.roomId}!`;
+          if (banner) banner.classList.remove("hidden");
+        }
+      }
+
       if (Date.now() - lastLocalSaveTs < 2500) return;
       state.gold = remoteData.gold ?? state.gold;
       state.xp = remoteData.xp ?? state.xp;
@@ -1294,552 +1339,26 @@
         const el = document.getElementById("welcome-announcement-text");
         if (el) el.textContent = catalog.announcement;
       }
-      if (state && catalog.crops) {
-        state.crops = { ...state.crops, ...catalog.crops };
-        (catalog.deletedCropIds || []).forEach(id => delete state.crops[id]);
-        redistributeCropLevels(state.crops);
+      if (state) {
+        if (catalog.config) {
+          state.config = { ...state.config, ...catalog.config };
+        }
+        if (catalog.crops) {
+          state.crops = { ...state.crops, ...catalog.crops };
+          (catalog.deletedCropIds || []).forEach(id => delete state.crops[id]);
+          redistributeCropLevels(state.crops);
+        }
       }
       if (Array.isArray(catalog.potTypes) && catalog.potTypes.length) {
         POT_TYPES = catalog.potTypes;
       }
-      if (state) renderAll();
-    };
-
-    // --- Cài đặt Hồ sơ & Upload Avatar ---
-    function openSettingsModal() {
-      if (!requireActiveState()) return;
-      document.getElementById("settings-name-input").value = state.userName;
-      updateSettingsAvatarPreview();
-      openModal("settings-modal");
-    }
-
-    function updateSettingsAvatarPreview() {
-      const box = document.getElementById("settings-avatar-preview");
-      if (!box || !state) return;
-      box.innerHTML = state.avatarUrl
-        ? `<img src="${state.avatarUrl}" class="w-full h-full object-cover" />`
-        : "🧑‍🌾";
-    }
-
-    function handleAvatarUpload(event) {
-      const file = event.target.files?.[0];
-      if (!file || !state) return;
-      const reader = new FileReader();
-      reader.onload = e => {
-        const img = new Image();
-        img.onload = () => {
-          const canvas = document.createElement("canvas");
-          canvas.width = 128;
-          canvas.height = 128;
-          const ctx = canvas.getContext("2d");
-          const size = Math.min(img.width, img.height);
-          const sx = (img.width - size) / 2;
-          const sy = (img.height - size) / 2;
-          ctx.drawImage(img, sx, sy, size, size, 0, 0, 128, 128);
-          state.avatarUrl = canvas.toDataURL("image/jpeg", 0.8);
-          updateSettingsAvatarPreview();
-          saveGame();
-          renderHeader();
-          showToast("📷 Đã cập nhật ảnh Avatar trực tuyến!");
-        };
-        img.src = e.target.result;
-      };
-      reader.readAsDataURL(file);
-    }
-
-    function saveProfileSettings() {
-      if (!requireActiveState()) return;
-      const newName = (document.getElementById("settings-name-input").value || "").trim();
-      if (newName) state.userName = newName;
-      saveGame();
-      renderHeader();
-      closeModal("settings-modal");
-      showToast("✅ Đã lưu thông tin tài khoản!");
-    }
-
-    // --- Công cụ & Chăm sóc vườn nhà ---
-    function selectTool(tool) {
-      activeTool = tool;
-      ["pot", "seed", "water", "fert", "store"].forEach(t => {
-        const btn = document.getElementById("tool-" + t);
-        if (!btn) return;
-        if (t === tool) {
-          btn.className = "px-3 py-2 rounded-xl font-black text-xs bg-sky-600 text-white shadow";
-        } else {
-          btn.className = "px-3 py-2 rounded-xl font-black text-xs bg-slate-100 text-slate-700";
-        }
-      });
-      renderQuickSelector();
-    }
-
-    function choosePotType(potId) {
-      if (!state) return;
-      state.selectedPot = potId;
-      selectTool("pot");
-    }
-
-    function chooseSeedType(cropId) {
-      if (!state) return;
-      state.selectedSeed = cropId;
-      selectTool("seed");
-    }
-
-    function renderQuickSelector() {
-      if (!state) return;
-      const titleEl = document.getElementById("quick-selector-title");
-      const gridEl = document.getElementById("quick-selector-grid");
-      if (!titleEl || !gridEl) return;
-
-      if (activeTool === "pot") {
-        titleEl.textContent = "🪴 Chọn loại chậu để đặt (hoặc mua trực tiếp):";
-        gridEl.innerHTML = POT_TYPES.map(p => {
-          const unlocked = state.level >= p.reqLevel;
-          const owned = state.potInventory[p.id] || 0;
-          const selected = state.selectedPot === p.id;
-          return `
-            <div role="button" tabindex="0" onclick="choosePotType('${escapeJsStr(p.id)}')"
-              onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();choosePotType('${escapeJsStr(p.id)}')}"
-              class="p-2 rounded-2xl border-2 cursor-pointer transition ${selected ? "border-sky-600 bg-white shadow-sm" : "border-slate-200 bg-white/80"} ${!unlocked ? "opacity-65" : ""}">
-              <div class="flex items-center justify-between">
-                <span class="text-xl">${p.icon}</span>
-                <span class="text-[10px] font-black px-1.5 py-0.5 rounded-full ${unlocked ? "bg-emerald-100 text-emerald-800" : "bg-slate-200 text-slate-600"}">
-                  ${unlocked ? `Có: ${owned}` : `🔒 Lv.${p.reqLevel}`}
-                </span>
-              </div>
-              <div class="text-xs font-black text-slate-800 mt-1 truncate flex items-center gap-1">
-                <span>${p.name}</span>
-                ${p.isLimited ? `<span class="text-[9px] px-1 rounded bg-rose-500 text-white font-black">PREMIUM</span>` : ""}
-              </div>
-              <div class="flex items-center justify-between gap-1 mt-1">
-                <span class="text-[10px] font-bold text-slate-500">-${Math.round(p.speedBonus * 100)}%h +${p.yieldBonus}SL</span>
-                ${unlocked ? `<button type="button" onclick="event.stopPropagation(); buyPot('${escapeJsStr(p.id)}', 1)" class="px-2 py-0.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white font-black text-[10px]">+${p.price}💰</button>` : ""}
-              </div>
-            </div>
-          `;
-        }).join("");
-      } else {
-        titleEl.textContent = "🌱 Chọn giống cây để gieo hạt (hoặc Trồng Tất Cả):";
-        const cropList = Object.values(state.crops).sort((a, b) => a.reqLevel - b.reqLevel);
-        gridEl.innerHTML = cropList.map(c => {
-          const unlocked = state.level >= c.reqLevel;
-          const selected = state.selectedSeed === c.id;
-          return `
-            <div role="button" tabindex="0" onclick="chooseSeedType('${escapeJsStr(c.id)}')"
-              onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();chooseSeedType('${escapeJsStr(c.id)}')}"
-              class="p-2 rounded-2xl border-2 cursor-pointer transition ${selected ? "border-emerald-600 bg-white shadow-sm" : "border-slate-200 bg-white/80"} ${!unlocked ? "opacity-65" : ""}">
-              <div class="flex items-center justify-between">
-                <span class="text-xl">${c.icon}</span>
-                <span class="text-[10px] font-black px-1.5 py-0.5 rounded-full ${unlocked ? "bg-sky-100 text-sky-800" : "bg-slate-200 text-slate-600"}">
-                  ${unlocked ? `${c.growSec}s` : `🔒 Lv.${c.reqLevel}`}
-                </span>
-              </div>
-              <div class="text-xs font-black text-slate-800 mt-1 truncate">${c.name}</div>
-              <div class="text-[10px] font-bold text-slate-500 mt-0.5">Hạt ${c.seedCost}💰 • Bán ${c.sellPrice}💰</div>
-            </div>
-          `;
-        }).join("");
-      }
-    }
-
-    function getPlantProgress(plant, now = Date.now()) {
-      if (!plant) return 0;
-      const elapsed = (now - plant.plantedAt) / 1000;
-      return Math.min(1, Math.max(0, elapsed / plant.durationSec));
-    }
-
-    function placePotAt(lIdx, sIdx, potId) {
-      if (!state) return false;
-      const layer = state.layers[lIdx];
-      if (!layer || !layer.unlocked) {
-        showToast(`🔒 Tầng này mở khóa ở Lv.${layer?.reqLevel || "?"}`);
-        return false;
-      }
-      if (layer.slots[sIdx]) {
-        showToast("⚠️ Ô này đã có chậu rồi!");
-        return false;
-      }
-      const pot = POT_TYPES.find(p => p.id === potId);
-      if (!pot) return false;
-      if (state.level < pot.reqLevel) {
-        showToast(`🔒 Cần Lv.${pot.reqLevel} để dùng ${pot.name}!`);
-        return false;
-      }
-      if ((state.potInventory[potId] || 0) <= 0) {
-        showToast(`⚠️ Bạn đã hết ${pot.name} trong túi!`);
-        return false;
-      }
-      state.potInventory[potId] -= 1;
-      layer.slots[sIdx] = { potId, plant: null };
-      addLog(`Đặt ${pot.name} tại Tầng ${lIdx + 1} #${sIdx + 1}`);
-      saveGame();
-      renderAll();
-      showToast(`🪴 Đã đặt ${pot.name}!`);
-      return true;
-    }
-
-    function plantSeedAt(lIdx, sIdx, cropId) {
-      if (!state) return false;
-      const layer = state.layers[lIdx];
-      const slot = layer?.slots?.[sIdx];
-      if (!slot) {
-        showToast("⚠️ Cần đặt chậu trước khi gieo hạt!");
-        return false;
-      }
-      if (slot.plant) {
-        showToast("⚠️ Chậu này đang có cây rồi!");
-        return false;
-      }
-      const crop = state.crops[cropId];
-      if (!crop) return false;
-      if (state.level < crop.reqLevel) {
-        showToast(`🔒 Cần Lv.${crop.reqLevel} để trồng ${crop.name}!`);
-        return false;
-      }
-      if (state.gold < crop.seedCost) {
-        showToast(`⚠️ Cần ${crop.seedCost}💰 để mua hạt ${crop.name}!`);
-        return false;
-      }
-      const pot = POT_TYPES.find(p => p.id === slot.potId) || POT_TYPES[0];
-      const finalSec = Math.max(2, Math.round(crop.growSec * (1 - (pot.speedBonus || 0))));
-      state.gold -= crop.seedCost;
-      slot.plant = {
-        cropId,
-        plantedAt: Date.now(),
-        durationSec: finalSec,
-        watered: false,
-        fertilized: false
-      };
-      addLog(`Gieo ${crop.name} (-${crop.seedCost}💰)`);
-      saveGame();
-      renderAll();
-      showToast(`🌱 Đã gieo ${crop.name}!`);
-      return true;
-    }
-
-    function harvestPlantAt(lIdx, sIdx, instantPaid = false) {
-      if (!state) return false;
-      const slot = state.layers[lIdx]?.slots?.[sIdx];
-      if (!slot || !slot.plant) return false;
-      const crop = state.crops[slot.plant.cropId] || Object.values(state.crops)[0];
-      const pot = POT_TYPES.find(p => p.id === slot.potId) || POT_TYPES[0];
-      const ready = getPlantProgress(slot.plant) >= 1;
-
-      if (!ready && !instantPaid) return false;
-      if (!ready && instantPaid) {
-        const fee = state.config?.instantHarvestCost ?? 100;
-        if (state.gold < fee) {
-          showToast(`⚠️ Cần ${fee}💰 để thu hoạch ngay!`);
-          return false;
-        }
-        state.gold -= fee;
-      }
-
-      const qty = 1 + (pot.yieldBonus || 0);
-      state.storage[crop.id] = (state.storage[crop.id] || 0) + qty;
-      const gainedXp = (crop.xp || 10) * qty;
-      slot.plant = null;
-      addPlayerXp(gainedXp);
-      addLog(`Thu hoạch +${qty} ${crop.name} (+${gainedXp} XP)`);
-      saveGame();
-      renderAll();
-      showToast(`✨ Thu hoạch +${qty} ${crop.name} (+${gainedXp} XP)!`);
-      return true;
-    }
-
-    function handleMySlotClick(lIdx, sIdx) {
-      if (!state) return;
-      const layer = state.layers[lIdx];
-      if (!layer.unlocked) {
-        showToast(`🔒 Tầng ${lIdx + 1} mở khóa khi đạt Cấp ${layer.reqLevel}!`);
-        return;
-      }
-      const slot = layer.slots[sIdx];
-
-      // 1. Cây đã chín -> thu hoạch ngay
-      if (slot && slot.plant && getPlantProgress(slot.plant) >= 1) {
-        harvestPlantAt(lIdx, sIdx, false);
-        return;
-      }
-
-      // 2. Ô trống -> mở hộp thoại chọn chậu (hoặc đặt nhanh nếu đang chọn công cụ đặt chậu)
-      if (!slot) {
-        openSlotPickerModal(lIdx, sIdx, "pot");
-        return;
-      }
-
-      // 3. Cất chậu về kho
-      if (activeTool === "store") {
-        if (slot.plant) {
-          showToast("⚠️ Hãy thu hoạch cây trước khi cất chậu!");
-          return;
-        }
-        state.potInventory[slot.potId] = (state.potInventory[slot.potId] || 0) + 1;
-        layer.slots[sIdx] = null;
-        addLog(`Cất chậu về kho tại Tầng ${lIdx + 1}`);
-        saveGame();
+      if (state) {
         renderAll();
-        showToast("📦 Đã cất chậu về kho!");
-        return;
-      }
-
-      // 4. Chậu trống -> mở hộp thoại chọn hạt giống
-      if (!slot.plant) {
-        openSlotPickerModal(lIdx, sIdx, "seed");
-        return;
-      }
-
-      // 5. Cây đang lớn -> Tưới nước (-15%) hoặc Bón phân (-40%)
-      if (activeTool === "fert") {
-        if (state.fert <= 0) {
-          showToast("⚠️ Hết phân bón! Hãy mua thêm ở Cửa hàng.");
-          return;
+        if (!document.getElementById("wheel-modal").classList.contains("hidden")) {
+          const prizes = state.config?.wheelPrizes || [20, 50, 100, 150, 250, 400, 700, 1500];
+          renderWheelSvgDisc(prizes);
+          updateWheelSpinButton();
         }
-        state.fert -= 1;
-        const elapsed = (Date.now() - slot.plant.plantedAt) / 1000;
-        const rem = Math.max(1, slot.plant.durationSec - elapsed);
-        slot.plant.durationSec = elapsed + rem * 0.6;
-        slot.plant.fertilized = true;
-        addLog("Bón phân giảm 40% thời gian sinh trưởng");
-        saveGame();
-        renderAll();
-        showToast("🧪 Đã bón phân (-40% thời gian)!");
-      } else {
-        if (slot.plant.watered) {
-          showToast("💧 Cây này đã được tưới nước rồi!");
-          return;
-        }
-        const elapsed = (Date.now() - slot.plant.plantedAt) / 1000;
-        const rem = Math.max(1, slot.plant.durationSec - elapsed);
-        slot.plant.durationSec = elapsed + rem * 0.85;
-        slot.plant.watered = true;
-        addLog("Tưới nước giảm 15% thời gian sinh trưởng");
-        saveGame();
-        renderAll();
-        showToast("💧 Đã tưới nước (-15% thời gian)!");
-      }
-    }
-
-    function harvestAllGarden() {
-      if (!requireActiveState()) return;
-      let count = 0;
-      state.layers.forEach((l, lIdx) => {
-        if (!l.unlocked) return;
-        l.slots.forEach((s, sIdx) => {
-          if (s && s.plant && getPlantProgress(s.plant) >= 1) {
-            if (harvestPlantAt(lIdx, sIdx, false)) count++;
-          }
-        });
-      });
-      if (!count) showToast("🌱 Chưa có cây nào chín để thu hoạch!");
-    }
-
-    function plantAllGarden() {
-      if (!requireActiveState()) return;
-      const crop = state.crops[state.selectedSeed];
-      if (!crop) return;
-      if (state.level < crop.reqLevel) {
-        showToast(`🔒 Cần Lv.${crop.reqLevel} để trồng ${crop.name}!`);
-        return;
-      }
-      let planted = 0;
-      state.layers.forEach((l, lIdx) => {
-        if (!l.unlocked) return;
-        l.slots.forEach((s, sIdx) => {
-          if (s && !s.plant && state.gold >= crop.seedCost) {
-            if (plantSeedAt(lIdx, sIdx, crop.id)) planted++;
-          }
-        });
-      });
-      if (!planted) showToast("⚠️ Không có chậu trống hoặc không đủ vàng!");
-      else showToast(`🌾 Đã trồng tất cả ${planted} chậu ${crop.name}!`);
-    }
-
-    function careAllGarden() {
-      if (!requireActiveState()) return;
-      let wateredCount = 0;
-      let fertCount = 0;
-      const now = Date.now();
-      state.layers.forEach(l => {
-        if (!l.unlocked) return;
-        l.slots.forEach(s => {
-          if (!s || !s.plant || getPlantProgress(s.plant, now) >= 1) return;
-          if (!s.plant.watered) {
-            const elapsed = (now - s.plant.plantedAt) / 1000;
-            const rem = Math.max(1, s.plant.durationSec - elapsed);
-            s.plant.durationSec = elapsed + rem * 0.85;
-            s.plant.watered = true;
-            wateredCount++;
-          }
-          if (!s.plant.fertilized && state.fert > 0) {
-            state.fert -= 1;
-            const elapsed = (now - s.plant.plantedAt) / 1000;
-            const rem = Math.max(1, s.plant.durationSec - elapsed);
-            s.plant.durationSec = elapsed + rem * 0.6;
-            s.plant.fertilized = true;
-            fertCount++;
-          }
-        });
-      });
-      if (!wateredCount && !fertCount) {
-        showToast("✨ Tất cả cây đều đã được chăm sóc!");
-        return;
-      }
-      addLog(`Chăm tất cả: tưới ${wateredCount} cây, bón ${fertCount} cây`);
-      saveGame();
-      renderAll();
-      showToast(`🚿 Đã tưới ${wateredCount} cây & bón phân ${fertCount} cây!`);
-    }
-
-    // --- Hộp thoại chọn nhanh Chậu / Hạt khi bấm vào ô ---
-    function openSlotPickerModal(lIdx, sIdx, type) {
-      if (!requireActiveState()) return;
-      const titleEl = document.getElementById("slot-picker-title");
-      const listEl = document.getElementById("slot-picker-list");
-      const isFriend = Boolean(viewingFriendId && friendGardenData);
-
-      if (type === "pot") {
-        titleEl.textContent = isFriend
-          ? `🪴 Đặt Chậu Hộ Bạn Ở Tầng ${lIdx + 1} - Ô #${sIdx + 1}`
-          : `🪴 Chọn Chậu Đặt Vào Tầng ${lIdx + 1} - Ô #${sIdx + 1}`;
-        listEl.innerHTML = POT_TYPES.map(p => {
-          const unlocked = state.level >= p.reqLevel;
-          const owned = state.potInventory[p.id] || 0;
-          const actionCall = isFriend
-            ? `friendPlacePotAt(${lIdx},${sIdx},'${escapeJsStr(p.id)}'); closeModal('slot-picker-modal')`
-            : `placePotAt(${lIdx},${sIdx},'${escapeJsStr(p.id)}'); closeModal('slot-picker-modal')`;
-          return `
-            <div class="p-2.5 rounded-2xl border-2 ${unlocked ? "border-sky-200 bg-sky-50/70" : "border-slate-200 bg-slate-100 opacity-60"} flex flex-col justify-between gap-1.5">
-              <div>
-                <div class="flex items-center justify-between">
-                  <span class="text-2xl">${p.icon}</span>
-                  <span class="text-[10px] font-black px-1.5 py-0.5 rounded-full bg-white text-slate-700">${unlocked ? `Túi: ${owned}` : `Lv.${p.reqLevel}`}</span>
-                </div>
-                <div class="text-xs font-black text-slate-900 mt-1 flex items-center gap-1 flex-wrap">
-                  <span>${p.name}</span>
-                  ${p.isLimited ? `<span class="text-[9px] px-1 rounded bg-rose-500 text-white font-black">PREMIUM</span>` : ""}
-                </div>
-                <div class="text-[10px] font-bold text-slate-600 mt-0.5">-${Math.round(p.speedBonus * 100)}%h • +${p.yieldBonus} SL</div>
-              </div>
-              ${unlocked ? (owned > 0
-                ? `<button type="button" onclick="${actionCall}" class="w-full py-1.5 rounded-xl bg-sky-600 text-white font-black text-xs">${isFriend ? "Đặt Hộ" : "Đặt Chậu"}</button>`
-                : `<button type="button" onclick="buyPot('${escapeJsStr(p.id)}',1); openSlotPickerModal(${lIdx},${sIdx},'pot')" class="w-full py-1.5 rounded-xl bg-amber-500 text-white font-black text-xs">Mua (${p.price}💰)</button>`)
-                : `<div class="text-center text-[10px] font-black text-slate-400">Chưa mở khóa</div>`}
-            </div>
-          `;
-        }).join("");
-      } else {
-        titleEl.textContent = isFriend
-          ? `🌱 Trồng Cây Hộ Bạn Ở Tầng ${lIdx + 1} - Ô #${sIdx + 1} (+50% XP)`
-          : `🌱 Chọn Hạt Gieo Vào Tầng ${lIdx + 1} - Ô #${sIdx + 1}`;
-        const cropList = Object.values(state.crops).sort((a, b) => a.reqLevel - b.reqLevel);
-        listEl.innerHTML = cropList.map(c => {
-          const unlocked = state.level >= c.reqLevel;
-          const actionCall = isFriend
-            ? `friendPlantSeedAt(${lIdx},${sIdx},'${escapeJsStr(c.id)}'); closeModal('slot-picker-modal')`
-            : `plantSeedAt(${lIdx},${sIdx},'${escapeJsStr(c.id)}'); closeModal('slot-picker-modal')`;
-          return `
-            <div class="p-2.5 rounded-2xl border-2 ${unlocked ? "border-emerald-200 bg-emerald-50/70" : "border-slate-200 bg-slate-100 opacity-60"} flex flex-col justify-between gap-1.5">
-              <div>
-                <div class="flex items-center justify-between">
-                  <span class="text-2xl">${c.icon}</span>
-                  <span class="text-[10px] font-black px-1.5 py-0.5 rounded-full bg-white text-slate-700">${unlocked ? `${c.growSec}s` : `Lv.${c.reqLevel}`}</span>
-                </div>
-                <div class="text-xs font-black text-slate-900 mt-1">${c.name}</div>
-                <div class="text-[10px] font-bold text-slate-600">Bán: ${c.sellPrice}💰 • +${c.xp} XP</div>
-              </div>
-              ${unlocked
-                ? `<button type="button" onclick="${actionCall}" class="w-full py-1.5 rounded-xl bg-emerald-600 text-white font-black text-xs">${isFriend ? "Trồng Hộ" : "Gieo"} (${c.seedCost}💰)</button>`
-                : `<div class="text-center text-[10px] font-black text-slate-400">Cần Lv.${c.reqLevel}</div>`}
-            </div>
-          `;
-        }).join("");
-      }
-      openModal("slot-picker-modal");
-    }
-
-    // --- Thăm Vườn Bạn Bè & Chăm Sóc 1 Chạm ---
-    function renderFriendSwitcher() {
-      const bar = document.getElementById("friends-online-bar");
-      if (!bar || !state) return;
-      const dir = window.getOnlinePlayersDirectory ? window.getOnlinePlayersDirectory() : [];
-      const others = dir.filter(p => String(p.userId) !== String(state.userId));
-      if (!others.length) {
-        bar.innerHTML = `<span class="text-[11px] font-bold text-slate-400">Chưa có người chơi khác trực tuyến. Hãy mời bạn bè cùng vào chơi!</span>`;
-        return;
-      }
-      bar.innerHTML = others.map(p => {
-        const active = String(viewingFriendId) === String(p.userId);
-        return `
-          <button type="button" onclick="visitFriendGarden('${escapeJsStr(p.userId)}')"
-            class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-2xl border shrink-0 transition ${active ? "bg-indigo-600 text-white border-indigo-700" : "bg-sky-50 hover:bg-sky-100 text-slate-800 border-sky-200"}">
-            <span class="w-6 h-6 rounded-full overflow-hidden bg-white flex items-center justify-center text-xs border">
-              ${p.avatarUrl ? `<img src="${p.avatarUrl}" class="w-full h-full object-cover" />` : "🧑‍🌾"}
-            </span>
-            <span class="text-xs font-black">${p.userName || "Nông Dân"}</span>
-            <span class="text-[10px] font-bold opacity-80">Lv.${p.level || 1}</span>
-          </button>
-        `;
-      }).join("");
-    }
-    window.renderFriendSwitcher = renderFriendSwitcher;
-
-    function visitFriendByInput() {
-      const id = (document.getElementById("visit-id-input").value || "").trim();
-      if (!/^\d{6}$/.test(id)) {
-        showToast("⚠️ Nhập đúng mã ID 6 chữ số của bạn bè!");
-        return;
-      }
-      visitFriendGarden(id);
-    }
-
-    async function visitFriendGarden(friendId) {
-      if (!requireActiveState()) return;
-      if (String(friendId) === String(state.userId)) {
-        returnToMyGarden();
-        return;
-      }
-      const data = window.cloudFetchAccount ? await window.cloudFetchAccount(friendId) : null;
-      if (!data) {
-        showToast("❌ Không tìm thấy khu vườn này!");
-        return;
-      }
-      viewingFriendId = String(friendId);
-      friendGardenData = {
-        ...data,
-        layers: normalizeLayersArray(data.layers)
-      };
-      if (window.cloudSubscribeFriend) window.cloudSubscribeFriend(viewingFriendId);
-      renderAll();
-      showToast(`🚀 Đã ghé thăm vườn của ${friendGardenData.userName || "#" + friendId}!`);
-    }
-
-    function returnToMyGarden() {
-      viewingFriendId = null;
-      friendGardenData = null;
-      renderAll();
-      showToast("🏡 Đã quay về khu vườn của bạn!");
-    }
-
-    window.handleRemoteFriendGardenUpdate = function (data) {
-      if (!viewingFriendId || String(data.userId) !== String(viewingFriendId)) return;
-      friendGardenData = {
-        ...data,
-        layers: normalizeLayersArray(data.layers)
-      };
-      renderAll();
-    };
-
-    window.syncActiveFriendBannerFromDirectory = function () {
-      if (!viewingFriendId || !friendGardenData) return;
-      const dir = window.getOnlinePlayersDirectory ? window.getOnlinePlayersDirectory() : [];
-      const found = dir.find(p => String(p.userId) === String(viewingFriendId));
-      if (found) {
-        friendGardenData.level = found.level ?? friendGardenData.level;
-        friendGardenData.xp = found.xp ?? friendGardenData.xp;
-        friendGardenData.gold = found.gold ?? friendGardenData.gold;
-        friendGardenData.userName = found.userName ?? friendGardenData.userName;
-        friendGardenData.avatarUrl = found.avatarUrl ?? friendGardenData.avatarUrl;
-        renderFriendBanner();
       }
     };
 
@@ -2724,32 +2243,23 @@
       redistributeCropLevels(state.crops);
       saveGame();
       if (window.cloudSaveGlobalCatalog) {
-        await window.cloudSaveGlobalCatalog({
-          crops: state.crops,
-          deletedCropIds: state.deletedCropIds || []
-        });
+        await window.cloudSaveGlobalCatalog({ crops: state.crops, deletedCropIds: state.deletedCropIds || [] });
       }
       populateAdminPanel();
       renderAll();
-      showToast(`🌱 Đã thêm cây ${name} và đồng bộ toàn server!`);
+      showToast(`🌱 Đã thêm cây ${name} và đồng bộ server!`);
     }
 
     async function adminDeleteCrop(cropId) {
-      if (!requireActiveState() || !adminUnlocked) return;
-      if (Object.keys(state.crops).length <= 1) return;
+      if (!requireActiveState() || !adminUnlocked || Object.keys(state.crops).length <= 1) return;
       delete state.crops[cropId];
-      delete state.storage[cropId];
-      state.deletedCropIds = Array.from(new Set([...(state.deletedCropIds || []), cropId]));
-      if (state.selectedSeed === cropId) {
-        state.selectedSeed = Object.keys(state.crops)[0];
-      }
+      if (!Array.isArray(state.deletedCropIds)) state.deletedCropIds = [];
+      if (!state.deletedCropIds.includes(cropId)) state.deletedCropIds.push(cropId);
+      if (state.selectedSeed === cropId) state.selectedSeed = Object.keys(state.crops)[0];
       redistributeCropLevels(state.crops);
       saveGame();
       if (window.cloudSaveGlobalCatalog) {
-        await window.cloudSaveGlobalCatalog({
-          crops: state.crops,
-          deletedCropIds: state.deletedCropIds
-        });
+        await window.cloudSaveGlobalCatalog({ crops: state.crops, deletedCropIds: state.deletedCropIds });
       }
       populateAdminPanel();
       renderAll();
@@ -2759,39 +2269,47 @@
     async function adminDeductPlayerGold() {
       if (!requireActiveState() || !adminUnlocked) return;
       const targetId = (document.getElementById("adm-target-id").value || "").trim() || state.userId;
-      const amt = Math.max(1, parseInt(document.getElementById("adm-target-amount").value, 10) || 0);
-      if (!amt) return showToast("⚠️ Nhập số vàng cần trừ!");
+      const amount = Math.max(1, parseInt(document.getElementById("adm-target-amount").value, 10) || 0);
+      if (!amount) return showToast("⚠️ Nhập số vàng cần trừ!");
       if (targetId === state.userId) {
-        state.gold = Math.max(0, state.gold - amt);
+        state.gold = Math.max(0, state.gold - amount);
         saveGame();
         renderAll();
         populateAdminPanel();
-        showToast(`➖ Đã trừ ${amt.toLocaleString()}💰 của bạn!`);
-      } else {
-        const target = window.cloudFetchAccount ? await window.cloudFetchAccount(targetId) : null;
-        if (!target) return showToast("❌ Không tìm thấy ID người chơi!");
-        await window.cloudUpdateFriendGarden(targetId, { gold: Math.max(0, (target.gold || 0) - amt) });
-        showToast(`➖ Đã trừ ${amt.toLocaleString()}💰 của #${targetId}!`);
+        showToast(`➖ Đã trừ ${amount.toLocaleString()}💰 của chính bạn!`);
+        return;
       }
+      const targetData = window.cloudFetchAccount ? await window.cloudFetchAccount(targetId) : null;
+      if (!targetData || !window.cloudUpdateFriendGarden) return showToast("❌ Không tìm thấy ID người chơi!");
+      await window.cloudUpdateFriendGarden(targetId, { gold: Math.max(0, (targetData.gold || 0) - amount) });
+      showToast(`➖ Đã trừ ${amount.toLocaleString()}💰 của #${targetId}!`);
     }
 
     async function adminAddPlayerXp() {
       if (!requireActiveState() || !adminUnlocked) return;
       const targetId = (document.getElementById("adm-target-id").value || "").trim() || state.userId;
-      const amt = Math.max(1, parseInt(document.getElementById("adm-target-amount").value, 10) || 0);
-      if (!amt) return showToast("⚠️ Nhập số XP cần cộng!");
+      const amount = Math.max(1, parseInt(document.getElementById("adm-target-amount").value, 10) || 0);
+      if (!amount) return showToast("⚠️ Nhập số XP cần cộng!");
       if (targetId === state.userId) {
-        addPlayerXp(amt);
+        addPlayerXp(amount);
         saveGame();
         renderAll();
         populateAdminPanel();
-        showToast(`➕ Đã cộng +${amt.toLocaleString()} XP cho bạn!`);
-      } else {
-        const target = window.cloudFetchAccount ? await window.cloudFetchAccount(targetId) : null;
-        if (!target) return showToast("❌ Không tìm thấy ID người chơi!");
-        await window.cloudUpdateFriendGarden(targetId, { xp: (target.xp || 0) + amt });
-        showToast(`➕ Đã cộng +${amt.toLocaleString()} XP cho #${targetId}!`);
+        showToast(`➕ Đã cộng +${amount.toLocaleString()} XP cho chính bạn!`);
+        return;
       }
+      const targetData = window.cloudFetchAccount ? await window.cloudFetchAccount(targetId) : null;
+      if (!targetData || !window.cloudUpdateFriendGarden) return showToast("❌ Không tìm thấy ID người chơi!");
+      let lvl = targetData.level || 1;
+      let xp = (targetData.xp || 0) + amount;
+      while (lvl < MAX_LEVEL && xp >= getXpNeededForNextLevel(lvl)) {
+        xp -= getXpNeededForNextLevel(lvl);
+        lvl += 1;
+      }
+      if (lvl >= MAX_LEVEL) xp = 0;
+      const layers = normalizeLayersArray(targetData.layers).map(l => ({ ...l, unlocked: l.unlocked || lvl >= l.reqLevel }));
+      await window.cloudUpdateFriendGarden(targetId, { level: lvl, xp, layers });
+      showToast(`➕ Đã cộng +${amount.toLocaleString()} XP cho #${targetId} (Lv.${lvl})!`);
     }
 
     async function adminResetToLevel1() {
@@ -2804,45 +2322,608 @@
         saveGame();
         renderAll();
         populateAdminPanel();
-        showToast("🔄 Đã reset cấp độ của bạn về Level 1!");
-      } else {
-        const target = window.cloudFetchAccount ? await window.cloudFetchAccount(targetId) : null;
-        if (!target) return showToast("❌ Không tìm thấy ID người chơi!");
-        const layers = normalizeLayersArray(target.layers).map((l, i) => ({ ...l, unlocked: i === 0 }));
-        await window.cloudUpdateFriendGarden(targetId, { level: 1, xp: 0, layers });
-        showToast(`🔄 Đã reset cấp độ của #${targetId} về Level 1!`);
+        showToast("🔄 Đã reset cấp độ của bạn về Lv.1!");
+        return;
       }
+      const targetData = window.cloudFetchAccount ? await window.cloudFetchAccount(targetId) : null;
+      if (!targetData || !window.cloudUpdateFriendGarden) return showToast("❌ Không tìm thấy ID người chơi!");
+      const layers = normalizeLayersArray(targetData.layers).map((l, i) => ({ ...l, unlocked: i === 0 }));
+      await window.cloudUpdateFriendGarden(targetId, { level: 1, xp: 0, layers });
+      showToast(`🔄 Đã reset #${targetId} về Lv.1!`);
     }
 
     async function adminResetFullAccount() {
       if (!requireActiveState() || !adminUnlocked) return;
       const targetId = (document.getElementById("adm-target-id").value || "").trim() || state.userId;
       if (targetId === state.userId) {
-        const fresh = createDefaultState(state.userId, state.userName);
-        fresh.avatarUrl = state.avatarUrl;
-        fresh.secondaryPassword = state.secondaryPassword;
-        state = fresh;
+        const keepName = state.userName;
+        const keepAvatar = state.avatarUrl;
+        const keepSec2 = state.secondaryPassword;
+        state = createDefaultState(targetId, keepName);
+        state.avatarUrl = keepAvatar;
+        state.secondaryPassword = keepSec2;
         saveGame();
         renderAll();
         populateAdminPanel();
         showToast("💥 Đã reset toàn bộ tài khoản của bạn về mới tinh!");
-      } else {
-        const target = window.cloudFetchAccount ? await window.cloudFetchAccount(targetId) : null;
-        if (!target) return showToast("❌ Không tìm thấy ID người chơi!");
-        const fresh = createDefaultState(targetId, target.userName || `Nông Dân #${targetId}`);
-        if (window.cloudSaveAccount) await window.cloudSaveAccount(fresh);
-        showToast(`💥 Đã reset toàn bộ tài khoản #${targetId}!`);
+        return;
       }
+      const targetData = window.cloudFetchAccount ? await window.cloudFetchAccount(targetId) : null;
+      if (!targetData || !window.cloudSaveAccount) return showToast("❌ Không tìm thấy ID người chơi!");
+      const fresh = createDefaultState(targetId, targetData.userName || `Nông Dân #${targetId}`);
+      fresh.avatarUrl = targetData.avatarUrl || "";
+      fresh.secondaryPassword = targetData.secondaryPassword || "";
+      await window.cloudSaveAccount(fresh);
+      showToast(`💥 Đã reset toàn bộ tài khoản #${targetId}!`);
     }
 
     async function adminPublishAnnouncement() {
       if (!requireActiveState() || !adminUnlocked) return;
-      const text = (document.getElementById("adm-announcement-input").value || "").trim();
-      if (!text) return showToast("⚠️ Nhập nội dung thông báo!");
+      const msg = (document.getElementById("adm-announcement-input").value || "").trim();
+      if (!msg) return showToast("⚠️ Nhập nội dung thông báo!");
       if (window.cloudSaveGlobalCatalog) {
-        await window.cloudSaveGlobalCatalog({ announcement: text });
+        await window.cloudSaveGlobalCatalog({ announcement: msg });
       }
-      showToast("📢 Đã phát thông báo chào mừng tới toàn bộ người chơi!");
+      showToast("📢 Đã phát thông báo toàn server!");
+    }
+
+    // --- Công cụ vườn & Chăm sóc ---
+    function selectTool(tool) {
+      activeTool = tool;
+      ["pot", "seed", "water", "fert", "store"].forEach(t => {
+        const btn = document.getElementById("tool-" + t);
+        if (!btn) return;
+        if (t === tool) {
+          btn.className = "px-3 py-2 rounded-xl font-black text-xs bg-sky-600 text-white shadow";
+        } else {
+          btn.className = "px-3 py-2 rounded-xl font-black text-xs bg-slate-100 text-slate-700";
+        }
+      });
+    }
+
+    function choosePotType(potId) {
+      if (!requireActiveState()) return;
+      const pot = POT_TYPES.find(p => p.id === potId);
+      if (!pot) return;
+      if (state.level < pot.reqLevel) {
+        showToast(`🔒 Cần đạt Cấp ${pot.reqLevel} để dùng ${pot.name}!`);
+        return;
+      }
+      state.selectedPot = potId;
+      selectTool("pot");
+      renderQuickSelector();
+      showToast(`🪴 Đã chọn ${pot.name}`);
+    }
+
+    function chooseSeedType(cropId) {
+      if (!requireActiveState()) return;
+      const crop = state.crops[cropId];
+      if (!crop) return;
+      if (state.level < crop.reqLevel) {
+        showToast(`🔒 Cần đạt Cấp ${crop.reqLevel} để trồng ${crop.name}!`);
+        return;
+      }
+      state.selectedSeed = cropId;
+      selectTool("seed");
+      renderQuickSelector();
+      showToast(`🌱 Đã chọn hạt ${crop.name}`);
+    }
+
+    function renderQuickSelector() {
+      if (!state) return;
+      const potsGrid = document.getElementById("quick-pots-grid");
+      const seedsGrid = document.getElementById("quick-seeds-grid");
+
+      if (potsGrid) {
+        potsGrid.innerHTML = POT_TYPES.map(p => {
+          const unlocked = state.level >= p.reqLevel;
+          const owned = state.potInventory[p.id] || 0;
+          const selected = state.selectedPot === p.id;
+          return `
+            <div role="button" tabindex="0" onclick="choosePotType('${escapeJsStr(p.id)}')"
+              onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();choosePotType('${escapeJsStr(p.id)}')}"
+              class="p-2 rounded-2xl border-2 cursor-pointer transition ${selected ? "border-sky-600 bg-white shadow-sm" : "border-slate-200 bg-white/85"} ${!unlocked ? "opacity-65" : ""}">
+              <div class="flex items-center justify-between">
+                <span class="text-lg">${p.icon}</span>
+                <span class="text-[9px] font-black px-1.5 py-0.5 rounded-full ${unlocked ? "bg-emerald-100 text-emerald-800" : "bg-slate-200 text-slate-600"}">
+                  ${unlocked ? `Có: ${owned}` : `🔒 Lv.${p.reqLevel}`}
+                </span>
+              </div>
+              <div class="text-[11px] font-black text-slate-800 mt-1 truncate flex items-center gap-1">
+                <span>${p.name}</span>
+                ${p.isLimited ? `<span class="text-[8px] px-1 rounded bg-rose-500 text-white font-black">VIP</span>` : ""}
+              </div>
+              <div class="flex items-center justify-between gap-1 mt-1">
+                <span class="text-[9px] font-bold text-slate-500">-${Math.round(p.speedBonus * 100)}%h +${p.yieldBonus}</span>
+                ${unlocked ? `<button type="button" onclick="event.stopPropagation(); buyPot('${escapeJsStr(p.id)}', 1)" class="px-1.5 py-0.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white font-black text-[9px]">+${p.price}💰</button>` : ""}
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      if (seedsGrid) {
+        const cropList = Object.values(state.crops).sort((a, b) => a.reqLevel - b.reqLevel);
+        seedsGrid.innerHTML = cropList.map(c => {
+          const unlocked = state.level >= c.reqLevel;
+          const selected = state.selectedSeed === c.id;
+          return `
+            <div role="button" tabindex="0" onclick="chooseSeedType('${escapeJsStr(c.id)}')"
+              onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();chooseSeedType('${escapeJsStr(c.id)}')}"
+              class="p-2 rounded-2xl border-2 cursor-pointer transition ${selected ? "border-emerald-600 bg-white shadow-sm" : "border-slate-200 bg-white/85"} ${!unlocked ? "opacity-65" : ""}">
+              <div class="flex items-center justify-between">
+                <span class="text-lg">${c.icon}</span>
+                <span class="text-[9px] font-black px-1.5 py-0.5 rounded-full ${unlocked ? "bg-sky-100 text-sky-800" : "bg-slate-200 text-slate-600"}">
+                  ${unlocked ? `${c.growSec}s` : `🔒 Lv.${c.reqLevel}`}
+                </span>
+              </div>
+              <div class="text-[11px] font-black text-slate-800 mt-1 truncate">${c.name}</div>
+              <div class="text-[9px] font-bold text-slate-500 mt-0.5">Hạt ${c.seedCost}💰 • Bán ${c.sellPrice}💰</div>
+            </div>
+          `;
+        }).join("");
+      }
+    }
+    function harvestAllGarden() {
+      if (!requireActiveState()) return;
+      let count = 0;
+      let totalXp = 0;
+      const now = Date.now();
+      state.layers.forEach(l => {
+        if (!l.unlocked) return;
+        l.slots.forEach(s => {
+          if (s && s.plant && getPlantProgress(s.plant, now) >= 1) {
+            const crop = state.crops[s.plant.cropId] || Object.values(state.crops)[0];
+            const pot = POT_TYPES.find(p => p.id === s.potId) || POT_TYPES[0];
+            const qty = 1 + (pot.yieldBonus || 0);
+            state.storage[crop.id] = (state.storage[crop.id] || 0) + qty;
+            totalXp += (crop.xp || 10) * qty;
+            s.plant = null;
+            count++;
+          }
+        });
+      });
+      if (!count) {
+        showToast("🌱 Chưa có cây nào chín để thu hoạch!");
+        return;
+      }
+      addPlayerXp(totalXp);
+      addLog(`Thu hoạch tất cả ${count} chậu (+${totalXp} XP)`);
+      saveGame();
+      renderAll();
+      showToast(`✨ Đã thu hoạch tất cả ${count} chậu (+${totalXp} XP)!`);
+    }
+
+    function plantAllGarden() {
+      if (!requireActiveState()) return;
+      const crop = state.crops[state.selectedSeed] || Object.values(state.crops)[0];
+      if (!crop) return;
+      if (state.level < crop.reqLevel) {
+        showToast(`🔒 Cần Lv.${crop.reqLevel} để trồng ${crop.name}!`);
+        return;
+      }
+      let planted = 0;
+      let spentGold = 0;
+      const now = Date.now();
+      state.layers.forEach(l => {
+        if (!l.unlocked) return;
+        l.slots.forEach(s => {
+          if (s && !s.plant && state.gold >= crop.seedCost) {
+            const pot = POT_TYPES.find(p => p.id === s.potId) || POT_TYPES[0];
+            const finalSec = Math.max(2, Math.round(crop.growSec * (1 - (pot.speedBonus || 0))));
+            state.gold -= crop.seedCost;
+            spentGold += crop.seedCost;
+            s.plant = {
+              cropId: crop.id,
+              plantedAt: now,
+              durationSec: finalSec,
+              watered: false,
+              fertilized: false
+            };
+            planted++;
+          }
+        });
+      });
+      if (!planted) {
+        showToast("⚠️ Không có chậu trống hoặc không đủ vàng!");
+        return;
+      }
+      addLog(`Trồng tất cả ${planted} chậu ${crop.name} (-${spentGold.toLocaleString()}💰)`);
+      saveGame();
+      renderAll();
+      showToast(`🌾 Đã trồng tất cả ${planted} chậu ${crop.name}!`);
+    }
+
+    function careAllGarden() {
+      if (!requireActiveState()) return;
+      let wateredCount = 0;
+      let fertCount = 0;
+      const now = Date.now();
+      state.layers.forEach(l => {
+        if (!l.unlocked) return;
+        l.slots.forEach(s => {
+          if (!s || !s.plant || getPlantProgress(s.plant, now) >= 1) return;
+          const elapsed = (now - s.plant.plantedAt) / 1000;
+          if (!s.plant.watered) {
+            const rem = Math.max(1, s.plant.durationSec - elapsed);
+            s.plant.durationSec = elapsed + rem * 0.85;
+            s.plant.watered = true;
+            wateredCount++;
+          }
+          if (state.fert > 0 && !s.plant.fertilized) {
+            const rem2 = Math.max(1, s.plant.durationSec - elapsed);
+            s.plant.durationSec = elapsed + rem2 * 0.6;
+            s.plant.fertilized = true;
+            state.fert -= 1;
+            fertCount++;
+          }
+        });
+      });
+      if (!wateredCount && !fertCount) {
+        showToast("💧 Không có cây nào cần tưới hoặc bón phân thêm!");
+        return;
+      }
+      addLog(`Chăm sóc toàn vườn: Tưới ${wateredCount} cây, Bón phân ${fertCount} cây`);
+      saveGame();
+      renderAll();
+      showToast(`🚿 Đã tưới ${wateredCount} cây & bón phân ${fertCount} cây!`);
+    }
+
+    function getPlantProgress(plant, now = Date.now()) {
+      if (!plant) return 0;
+      const elapsed = Math.max(0, (now - plant.plantedAt) / 1000);
+      return Math.min(1, elapsed / Math.max(1, plant.durationSec || 10));
+    }
+
+    function placePotAt(lIdx, sIdx, potId) {
+      if (!requireActiveState()) return;
+      const layer = state.layers[lIdx];
+      if (!layer || !layer.unlocked || layer.slots[sIdx]) return;
+      const pot = POT_TYPES.find(p => p.id === potId);
+      if (!pot) return;
+      if ((state.potInventory[potId] || 0) <= 0) {
+        showToast(`⚠️ Hết ${pot.name} trong túi! Hãy mua thêm.`);
+        return;
+      }
+      state.potInventory[potId] -= 1;
+      layer.slots[sIdx] = { potId, plant: null };
+      addLog(`Đặt ${pot.name} tại ${layer.name}`);
+      saveGame();
+      renderAll();
+      showToast(`🪴 Đã đặt ${pot.name}!`);
+    }
+
+    function plantSeedAt(lIdx, sIdx, cropId) {
+      if (!requireActiveState()) return;
+      const layer = state.layers[lIdx];
+      const slot = layer?.slots[sIdx];
+      if (!layer || !layer.unlocked || !slot || slot.plant) return;
+      const crop = state.crops[cropId];
+      if (!crop) return;
+      if (state.level < crop.reqLevel) {
+        showToast(`🔒 Cần đạt Cấp ${crop.reqLevel} để trồng ${crop.name}!`);
+        return;
+      }
+      if (state.gold < crop.seedCost) {
+        showToast(`⚠️ Không đủ vàng mua hạt ${crop.name} (${crop.seedCost}💰)!`);
+        return;
+      }
+      const pot = POT_TYPES.find(p => p.id === slot.potId) || POT_TYPES[0];
+      state.gold -= crop.seedCost;
+      slot.plant = {
+        cropId,
+        plantedAt: Date.now(),
+        durationSec: Math.max(2, Math.round(crop.growSec * (1 - (pot.speedBonus || 0)))),
+        watered: false,
+        fertilized: false
+      };
+      addLog(`Gieo ${crop.name} (-${crop.seedCost}💰)`);
+      saveGame();
+      renderAll();
+      showToast(`🌱 Đã gieo ${crop.name}!`);
+    }
+
+    function harvestPlantAt(lIdx, sIdx, instantPay = false) {
+      if (!requireActiveState()) return false;
+      const layer = state.layers[lIdx];
+      const slot = layer?.slots[sIdx];
+      if (!slot || !slot.plant) return false;
+      const crop = state.crops[slot.plant.cropId] || Object.values(state.crops)[0];
+      const pot = POT_TYPES.find(p => p.id === slot.potId) || POT_TYPES[0];
+      const ready = getPlantProgress(slot.plant) >= 1;
+
+      if (!ready) {
+        if (!instantPay) return false;
+        const cost = state.config?.instantHarvestCost ?? 100;
+        if (state.gold < cost) {
+          showToast(`⚠️ Cần ${cost}💰 để thu hoạch ngay!`);
+          return false;
+        }
+        state.gold -= cost;
+      }
+
+      const qty = 1 + (pot.yieldBonus || 0);
+      state.storage[crop.id] = (state.storage[crop.id] || 0) + qty;
+      const xpGain = (crop.xp || 10) * qty;
+      slot.plant = null;
+      addPlayerXp(xpGain);
+      addLog(`Thu hoạch ${qty} ${crop.name} (+${xpGain} XP)`);
+      saveGame();
+      renderAll();
+      if (instantPay) showToast(`⚡ Thu hoạch ngay +${qty} ${crop.name} (+${xpGain} XP)!`);
+      else showToast(`✨ Thu hoạch +${qty} ${crop.name} (+${xpGain} XP)!`);
+      return true;
+    }
+
+    function handleMySlotClick(lIdx, sIdx) {
+      if (!requireActiveState()) return;
+      const layer = state.layers[lIdx];
+      if (!layer || !layer.unlocked) {
+        showToast(`🔒 Tầng này mở khóa ở Cấp ${layer?.reqLevel || 1}!`);
+        return;
+      }
+      const slot = layer.slots[sIdx];
+
+      // 1. Ô trống -> Đặt chậu đang chọn (hoặc mở bảng chọn nếu hết chậu)
+      if (!slot) {
+        if ((state.potInventory[state.selectedPot] || 0) > 0) {
+          placePotAt(lIdx, sIdx, state.selectedPot);
+        } else {
+          openSlotPickerModal(lIdx, sIdx, "pot");
+        }
+        return;
+      }
+
+      // 2. Cất chậu nếu đang chọn công cụ Cất Chậu
+      if (activeTool === "store") {
+        if (slot.plant) {
+          showToast("⚠️ Hãy thu hoạch cây trước khi cất chậu!");
+          return;
+        }
+        state.potInventory[slot.potId] = (state.potInventory[slot.potId] || 0) + 1;
+        layer.slots[sIdx] = null;
+        addLog("Cất chậu về túi đồ");
+        saveGame();
+        renderAll();
+        showToast("📦 Đã cất chậu về túi!");
+        return;
+      }
+
+      // 3. Chậu trống -> Gieo hạt
+      if (!slot.plant) {
+        openSlotPickerModal(lIdx, sIdx, "seed");
+        return;
+      }
+
+      // 4. Cây chín -> Thu hoạch ngay
+      if (getPlantProgress(slot.plant) >= 1) {
+        harvestPlantAt(lIdx, sIdx, false);
+        return;
+      }
+
+      // 5. Cây đang lớn -> Tưới nước hoặc bón phân
+      const now = Date.now();
+      const elapsed = (now - slot.plant.plantedAt) / 1000;
+      const rem = Math.max(1, slot.plant.durationSec - elapsed);
+
+      if (activeTool === "fert") {
+        if (slot.plant.fertilized) return showToast("🧪 Cây này đã được bón phân rồi!");
+        if (state.fert <= 0) return showToast("⚠️ Đã hết phân bón trong túi!");
+        state.fert -= 1;
+        slot.plant.durationSec = elapsed + rem * 0.6;
+        slot.plant.fertilized = true;
+        addLog("Bón phân giảm 40% thời gian");
+        saveGame();
+        renderAll();
+        showToast("🧪 Đã bón phân (-40% thời gian)!");
+        return;
+      }
+
+      if (!slot.plant.watered) {
+        slot.plant.durationSec = elapsed + rem * 0.85;
+        slot.plant.watered = true;
+        addLog("Tưới nước giảm 15% thời gian");
+        saveGame();
+        renderAll();
+        showToast("💧 Đã tưới nước (-15% thời gian)!");
+      } else if (state.fert > 0 && !slot.plant.fertilized) {
+        state.fert -= 1;
+        slot.plant.durationSec = elapsed + rem * 0.6;
+        slot.plant.fertilized = true;
+        addLog("Bón phân giảm 40% thời gian");
+        saveGame();
+        renderAll();
+        showToast("🧪 Đã bón phân (-40% thời gian)!");
+      } else {
+        showToast("🌱 Cây đang lớn, hãy chờ chín hoặc bấm ⚡ để thu ngay!");
+      }
+    }
+
+    function openSlotPickerModal(lIdx, sIdx, type) {
+      if (!requireActiveState()) return;
+      const isFriend = Boolean(viewingFriendId && friendGardenData);
+      const title = document.getElementById("slot-picker-title");
+      const list = document.getElementById("slot-picker-list");
+
+      if (type === "pot") {
+        title.textContent = isFriend ? "🪴 Chọn Chậu Đặt Hộ Bạn Bè" : "🪴 Chọn Chậu Đặt Lên Mây";
+        list.innerHTML = POT_TYPES.map(p => {
+          const unlocked = state.level >= p.reqLevel;
+          const owned = state.potInventory[p.id] || 0;
+          const actionFn = isFriend
+            ? `friendPlacePotAt(${lIdx},${sIdx},'${escapeJsStr(p.id)}');closeModal('slot-picker-modal');`
+            : `placePotAt(${lIdx},${sIdx},'${escapeJsStr(p.id)}');closeModal('slot-picker-modal');`;
+          return `
+            <div class="p-2.5 rounded-2xl border-2 ${p.color} flex flex-col justify-between gap-1.5 ${!unlocked ? "opacity-60" : ""}">
+              <div class="flex items-center justify-between">
+                <span class="text-2xl">${p.icon}</span>
+                <span class="text-[10px] font-black px-2 py-0.5 rounded-full bg-white">Có: ${owned}</span>
+              </div>
+              <div class="font-black text-xs text-slate-900">${p.name}</div>
+              <div class="text-[10px] font-bold text-slate-600">-${Math.round(p.speedBonus * 100)}%h • +${p.yieldBonus} SL</div>
+              ${unlocked
+                ? (owned > 0
+                  ? `<button type="button" onclick="${actionFn}" class="w-full py-1.5 rounded-xl bg-sky-600 text-white font-black text-[11px]">Đặt Chậu</button>`
+                  : `<button type="button" onclick="buyPot('${escapeJsStr(p.id)}',1);openSlotPickerModal(${lIdx},${sIdx},'pot')" class="w-full py-1.5 rounded-xl bg-amber-500 text-white font-black text-[11px]">Mua (${p.price}💰)</button>`)
+                : `<div class="text-center text-[10px] font-black text-slate-500 py-1">🔒 Lv.${p.reqLevel}</div>`}
+            </div>
+          `;
+        }).join("");
+      } else {
+        title.textContent = isFriend ? "🌱 Chọn Hạt Trồng Hộ (+50% XP)" : "🌱 Chọn Hạt Giống Gieo Trồng";
+        const crops = Object.values(state.crops).sort((a, b) => a.reqLevel - b.reqLevel);
+        list.innerHTML = crops.map(c => {
+          const unlocked = state.level >= c.reqLevel;
+          const actionFn = isFriend
+            ? `friendPlantSeedAt(${lIdx},${sIdx},'${escapeJsStr(c.id)}');closeModal('slot-picker-modal');`
+            : `plantSeedAt(${lIdx},${sIdx},'${escapeJsStr(c.id)}');closeModal('slot-picker-modal');`;
+          return `
+            <div class="p-2.5 rounded-2xl border border-emerald-200 bg-emerald-50/70 flex flex-col justify-between gap-1.5 ${!unlocked ? "opacity-60" : ""}">
+              <div class="flex items-center justify-between">
+                <span class="text-2xl">${c.icon}</span>
+                <span class="text-[10px] font-black px-2 py-0.5 rounded-full bg-white text-emerald-800">${c.growSec}s</span>
+              </div>
+              <div class="font-black text-xs text-slate-900">${c.name}</div>
+              <div class="text-[10px] font-bold text-slate-600">Hạt ${c.seedCost}💰 • Bán ${c.sellPrice}💰</div>
+              ${unlocked
+                ? `<button type="button" onclick="${actionFn}" class="w-full py-1.5 rounded-xl bg-emerald-600 text-white font-black text-[11px]">Gieo (${c.seedCost}💰)</button>`
+                : `<div class="text-center text-[10px] font-black text-slate-500 py-1">🔒 Lv.${c.reqLevel}</div>`}
+            </div>
+          `;
+        }).join("");
+      }
+      openModal("slot-picker-modal");
+    }
+
+    // --- Thăm vườn bạn bè ---
+    function renderFriendSwitcher() {
+      const bar = document.getElementById("friends-online-bar");
+      if (!bar || !state) return;
+      const dir = window.getOnlinePlayersDirectory ? window.getOnlinePlayersDirectory() : [];
+      const localMap = getLocalAccountsMap();
+      const merged = new Map();
+      dir.forEach(p => { if (p && p.userId) merged.set(String(p.userId), p); });
+      Object.values(localMap).forEach(p => { if (p && p.userId && !merged.has(String(p.userId))) merged.set(String(p.userId), p); });
+
+      const others = Array.from(merged.values()).filter(p => String(p.userId) !== String(state.userId));
+      if (!others.length) {
+        bar.innerHTML = `<span class="text-[11px] font-bold text-slate-400">Chưa có người chơi trực tuyến khác. Hãy rủ bạn bè đăng ký ID 6 số!</span>`;
+        return;
+      }
+      bar.innerHTML = others.map(p => {
+        const active = String(viewingFriendId) === String(p.userId);
+        return `
+          <button type="button" onclick="visitFriendGarden('${escapeJsStr(p.userId)}')"
+            class="flex items-center gap-1.5 px-3 py-1.5 rounded-2xl border text-xs font-black shrink-0 transition ${active ? "bg-indigo-600 text-white border-indigo-700" : "bg-indigo-50 hover:bg-indigo-100 text-indigo-950 border-indigo-200"}">
+            <span>${p.userName || "Nông Dân"}</span>
+            <span class="opacity-75 text-[10px]">#${p.userId} • Lv.${p.level || 1}</span>
+          </button>
+        `;
+      }).join("");
+    }
+    window.renderFriendSwitcher = renderFriendSwitcher;
+
+    window.syncActiveFriendBannerFromDirectory = function () {
+      if (!viewingFriendId || !friendGardenData) return;
+      const dir = window.getOnlinePlayersDirectory ? window.getOnlinePlayersDirectory() : [];
+      const found = dir.find(p => String(p.userId) === String(viewingFriendId));
+      if (found) {
+        friendGardenData = { ...friendGardenData, ...found, layers: normalizeLayersArray(found.layers || friendGardenData.layers) };
+        renderFriendBanner();
+      }
+    };
+
+    window.handleRemoteFriendGardenUpdate = function (remoteData) {
+      if (!viewingFriendId || !remoteData) return;
+      friendGardenData = {
+        ...remoteData,
+        layers: normalizeLayersArray(remoteData.layers)
+      };
+      renderFriendBanner();
+      renderCloudLayers();
+    };
+
+    async function visitFriendGarden(friendId) {
+      if (!requireActiveState()) return;
+      const cleanId = String(friendId || "").trim();
+      if (!/^\d{6}$/.test(cleanId)) return showToast("⚠️ ID phải gồm 6 chữ số!");
+      if (cleanId === String(state.userId)) return returnToMyGarden();
+
+      const localMap = getLocalAccountsMap();
+      const fetched = (window.cloudFetchAccount ? await window.cloudFetchAccount(cleanId) : null) || localMap[cleanId];
+      if (!fetched) {
+        showToast("❌ Không tìm thấy khu vườn của ID này!");
+        return;
+      }
+      viewingFriendId = cleanId;
+      friendGardenData = {
+        ...fetched,
+        layers: normalizeLayersArray(fetched.layers)
+      };
+      if (window.cloudSubscribeFriend) window.cloudSubscribeFriend(cleanId);
+      renderAll();
+      showToast(`🚀 Đang ghé thăm vườn của ${friendGardenData.userName || "#" + cleanId}!`);
+    }
+
+    function visitFriendByInput() {
+      const id = (document.getElementById("visit-id-input").value || "").trim();
+      visitFriendGarden(id);
+    }
+
+    function returnToMyGarden() {
+      viewingFriendId = null;
+      friendGardenData = null;
+      renderAll();
+      showToast("🏡 Đã quay trở về khu vườn của bạn!");
+    }
+
+    // --- Cài đặt Hồ sơ & Upload Avatar ---
+    function openSettingsModal() {
+      if (!requireActiveState()) return;
+      document.getElementById("settings-name-input").value = state.userName || "";
+      const prev = document.getElementById("settings-avatar-preview");
+      prev.innerHTML = state.avatarUrl
+        ? `<img src="${state.avatarUrl}" class="w-full h-full object-cover" />`
+        : "🧑‍🌾";
+      openModal("settings-modal");
+    }
+
+    function handleAvatarUpload(event) {
+      const file = event?.target?.files?.[0];
+      if (!file || !state) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        const img = new Image();
+        img.onload = function () {
+          const canvas = document.createElement("canvas");
+          canvas.width = 128;
+          canvas.height = 128;
+          const ctx = canvas.getContext("2d");
+          const size = Math.min(img.width, img.height);
+          const sx = (img.width - size) / 2;
+          const sy = (img.height - size) / 2;
+          ctx.drawImage(img, sx, sy, size, size, 0, 0, 128, 128);
+          state.avatarUrl = canvas.toDataURL("image/jpeg", 0.8);
+          const prev = document.getElementById("settings-avatar-preview");
+          if (prev) prev.innerHTML = `<img src="${state.avatarUrl}" class="w-full h-full object-cover" />`;
+          saveGame();
+          renderHeader();
+          showToast("📷 Đã cập nhật ảnh đại diện Avatar!");
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function saveProfileSettings() {
+      if (!requireActiveState()) return;
+      const newName = (document.getElementById("settings-name-input").value || "").trim();
+      if (!newName) return showToast("⚠️ Tên chủ vườn không được để trống!");
+      state.userName = newName;
+      saveGame();
+      renderAll();
+      closeModal("settings-modal");
+      showToast("💾 Đã lưu thông tin hồ sơ!");
     }
 
     // --- Render Giao Diện Chính & 15 Tầng Mây ---
