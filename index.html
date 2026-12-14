@@ -663,11 +663,14 @@
             <button type="button" onclick="adminUnlockAllLayers()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-black px-4 py-2 rounded-xl">
               ☁️ Mở Toàn Bộ 15 Tầng Mây
             </button>
-            <div class="flex items-center gap-1.5 bg-rose-50 border border-rose-200 px-2 py-1 rounded-xl">
+            <div class="flex flex-wrap items-center gap-1.5 bg-rose-50 border border-rose-200 px-2.5 py-1.5 rounded-xl">
               <input id="adm-reset-id" type="text" maxlength="6" placeholder="ID 6 số (trống = tôi)"
                 class="w-36 px-2 py-1 rounded-lg border border-rose-200 bg-white font-black text-[11px] outline-none" />
-              <button type="button" onclick="adminResetToLevel1()" class="bg-rose-600 hover:bg-rose-700 text-white font-black px-3 py-1 rounded-lg">
+              <button type="button" onclick="adminResetToLevel1()" class="bg-amber-600 hover:bg-amber-700 text-white font-black px-2.5 py-1 rounded-lg">
                 🔄 Reset Về Lv.1
+              </button>
+              <button type="button" onclick="adminResetFullAccount()" class="bg-rose-600 hover:bg-rose-700 text-white font-black px-2.5 py-1 rounded-lg">
+                💥 Reset Toàn Bộ TK
               </button>
             </div>
           </div>
@@ -788,18 +791,18 @@
   </div>
 
   <!-- ========================================================= -->
-  <!-- POPUP BẢNG CẤP ĐỘ & MỞ KHÓA (15 TẦNG & CẤP 1 - 100)       -->
+  <!-- POPUP CHỌN NHANH CHẬU HOẶC HẠT GIỐNG KHI CHẠM VÀO Ô MÂY   -->
   <!-- ========================================================= -->
-  <div id="level-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
-    <div class="bg-white rounded-3xl max-w-2xl w-full p-6 shadow-2xl border-2 border-indigo-200 max-h-[86vh] flex flex-col">
+  <div id="slot-picker-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-3xl max-w-2xl w-full p-5 sm:p-6 shadow-2xl border-2 border-sky-200 max-h-[86vh] flex flex-col">
       <div class="flex items-center justify-between pb-3 border-b border-slate-100">
         <div>
-          <h3 class="text-lg font-black text-indigo-950">🏆 Lộ Trình Cấp Độ (1 - 100) & Mở Khóa</h3>
-          <p class="text-xs text-slate-500 font-semibold">15 tầng mây (1 → 100) • Chậu & Cây (1 → 70) • Lên cấp cộng 150💰 (+100💰/cấp)</p>
+          <h3 id="slot-picker-title" class="text-base sm:text-lg font-black text-sky-950">🪴 Chọn Loại Chậu Để Đặt</h3>
+          <p id="slot-picker-subtitle" class="text-xs font-bold text-slate-500">Chạm vào vật phẩm bên dưới để thao tác trực tiếp vào ô đang chọn</p>
         </div>
-        <button onclick="closeModal('level-modal')" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 font-black">✕</button>
+        <button onclick="closeModal('slot-picker-modal')" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 font-black">✕</button>
       </div>
-      <div id="level-roadmap-list" class="overflow-y-auto py-3 space-y-2 text-xs"></div>
+      <div id="slot-picker-grid" class="overflow-y-auto py-3 grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
     </div>
   </div>
 
@@ -1182,6 +1185,43 @@
         return true;
       } catch (e) {
         console.error("Lỗi reset cấp độ người chơi:", e);
+        return false;
+      }
+    };
+
+    window.cloudResetFullPlayerAccount = async function (targetId) {
+      const user = await ensureFirebaseAuth();
+      if (!user || !targetId) return false;
+      try {
+        const ref = doc(db, "sky_garden_players", String(targetId));
+        const snap = await getDoc(ref);
+        if (!snap.exists()) return false;
+        const data = snap.data();
+        const fresh = window.createFreshUserState(String(targetId), data.userName || `Nông Dân #${targetId}`);
+        fresh.secondaryPassword = data.secondaryPassword || "";
+        fresh.logs = [`[${new Date().toLocaleTimeString("vi-VN").slice(0, 5)}] 💥 Admin đã đặt lại toàn bộ tài khoản về trạng thái khởi đầu!`];
+
+        await setDoc(ref, {
+          userId: fresh.userId,
+          userName: fresh.userName,
+          gold: fresh.gold,
+          level: fresh.level,
+          xp: fresh.xp,
+          fert: fresh.fert,
+          selectedPot: fresh.selectedPot,
+          selectedSeed: fresh.selectedSeed,
+          potInventory: fresh.potInventory,
+          storage: fresh.storage,
+          crops: fresh.crops,
+          config: fresh.config,
+          secondaryPassword: fresh.secondaryPassword,
+          layers: serializeLayers(fresh.layers),
+          logs: fresh.logs,
+          updatedAt: Date.now()
+        });
+        return true;
+      } catch (e) {
+        console.error("Lỗi reset toàn bộ tài khoản:", e);
         return false;
       }
     };
@@ -1684,6 +1724,7 @@
         logs: [`Chào mừng ${cleanName} (ID: ${userId}) đến với Khu Vườn Trên Mây!`]
       };
     }
+    window.createFreshUserState = createFreshUserState;
 
     // =========================================================
     // TRẠNG THÁI TOÀN CỤC & ĐỒNG HỒ / THỜI TIẾT THỰC TẾ
@@ -1696,6 +1737,7 @@
     let friendHelpMode = "auto";
     let sec2SessionVerified = false;
     let adminUnlocked = false;
+    let pendingSlotTarget = null;
     let weatherState = { code: 0, temp: 28, isRain: false, isNight: false };
 
     function startRealtimeClock() {
@@ -2181,273 +2223,129 @@
       }
 
       const slot = layer.slots[sIdx];
+      // 1. Nếu cây đã chín -> Thu hoạch ngay
       if (slot && slot.plant && getPlantProgress(slot.plant) >= 1) {
         harvestPlant(lIdx, sIdx);
         return;
       }
+
+      // 2. Nếu là ô trống chưa có chậu -> Mở bảng chọn tất cả chậu
+      if (!slot || !slot.potId) {
+        if (selectedTool === "store") {
+          return showToast("📦 Ô này đang trống!");
+        }
+        openSlotPickerModal("pot", lIdx, sIdx);
+        return;
+      }
+
+      // 3. Nếu là chậu trống chưa trồng cây (và không chọn công cụ Cất chậu) -> Mở bảng chọn tất cả hạt giống
+      if (!slot.plant && selectedTool !== "store") {
+        openSlotPickerModal("seed", lIdx, sIdx);
+        return;
+      }
+
       applyToolToSlot(selectedTool, lIdx, sIdx);
     }
 
-    function applyToolToSlot(tool, lIdx, sIdx, silent = false) {
-      const layer = state.layers[lIdx];
-      if (!layer || !layer.unlocked) return false;
-      const slot = layer.slots[sIdx];
+    function openSlotPickerModal(mode, lIdx, sIdx) {
+      if (!state) return;
+      pendingSlotTarget = { mode, lIdx, sIdx };
+      syncCropsUnlockLevels(state.crops);
 
-      if (tool === "pot") {
-        if (slot && slot.potId) {
-          if (!silent) showToast("🪴 Ô mây này đã có chậu rồi!");
-          return false;
-        }
-        const potId = state.selectedPot;
-        const potMeta = POT_TYPES.find(p => p.id === potId);
-        if (!potMeta) return false;
-        if (state.level < potMeta.reqLevel) {
-          if (!silent) showToast(`🔒 Cần đạt Cấp ${potMeta.reqLevel.toLocaleString()} để dùng ${potMeta.name}!`);
-          return false;
-        }
-        if ((state.potInventory[potId] || 0) <= 0) {
-          if (!silent) showToast(`⚠️ Hết ${potMeta.name} trong túi! Bấm "+ Mua" để sắm thêm.`);
-          return false;
-        }
-        state.potInventory[potId] -= 1;
-        layer.slots[sIdx] = { potId, plant: null };
-        if (!silent) addLog(`🪴 Đặt ${potMeta.name} tại ${layer.name} #${sIdx + 1}`);
-      } else if (tool === "seed") {
-        if (!slot || !slot.potId) {
-          if (!silent) showToast("⚠️ Bạn cần đặt chậu lên mây trước!");
-          return false;
-        }
-        if (slot.plant) {
-          if (!silent) showToast("🌱 Chậu này đang có cây trồng!");
-          return false;
-        }
-        const crop = state.crops[state.selectedSeed] || Object.values(state.crops)[0];
-        if (state.level < crop.reqLevel) {
-          if (!silent) showToast(`🔒 Cần Cấp ${crop.reqLevel.toLocaleString()} để mở khóa hạt ${crop.name}!`);
-          return false;
-        }
-        if (state.gold < crop.seedCost) {
-          if (!silent) showToast(`⚠️ Không đủ vàng mua hạt ${crop.name} (${crop.seedCost.toLocaleString()}💰)!`);
-          return false;
-        }
-        const potMeta = POT_TYPES.find(p => p.id === slot.potId) || POT_TYPES[0];
-        const finalSec = Math.max(2, crop.growSec * (1 - potMeta.speedBonus));
+      const titleEl = document.getElementById("slot-picker-title");
+      const subEl = document.getElementById("slot-picker-subtitle");
+      const gridEl = document.getElementById("slot-picker-grid");
+      const layerName = state.layers[lIdx]?.name || `Tầng ${lIdx + 1}`;
 
-        state.gold -= crop.seedCost;
-        slot.plant = {
-          cropId: crop.id,
-          plantedAt: Date.now(),
-          durationSec: finalSec,
-          watered: false
-        };
-        if (!silent) addLog(`🌱 Gieo ${crop.icon} ${crop.name} (-${crop.seedCost.toLocaleString()}💰)`);
-      } else if (tool === "water") {
-        if (!slot || !slot.plant) {
-          if (!silent) showToast("💧 Chọn chậu đang trồng cây để tưới!");
-          return false;
-        }
-        if (getPlantProgress(slot.plant) >= 1) return false;
-        const now = Date.now();
-        const elapsed = (now - slot.plant.plantedAt) / 1000;
-        const rem = Math.max(1, slot.plant.durationSec - elapsed);
-        slot.plant.durationSec = elapsed + rem * 0.85;
-        slot.plant.watered = true;
-        if (!silent) {
-          addLog("💧 Tưới nước giảm 15% thời gian sinh trưởng");
-          showToast("💧 Tưới cây thành công (-15% thời gian)!");
-        }
-      } else if (tool === "fert") {
-        if (!slot || !slot.plant) {
-          if (!silent) showToast("🧪 Chọn chậu đang trồng cây để bón phân!");
-          return false;
-        }
-        if (getPlantProgress(slot.plant) >= 1) return false;
-        if (state.fert <= 0) {
-          if (!silent) showToast("⚠️ Bạn đã hết phân bón!");
-          return false;
-        }
-        state.fert -= 1;
-        const now = Date.now();
-        const elapsed = (now - slot.plant.plantedAt) / 1000;
-        const rem = Math.max(1, slot.plant.durationSec - elapsed);
-        slot.plant.durationSec = elapsed + rem * 0.60;
-        if (!silent) {
-          addLog("🧪 Bón phân giảm 40% thời gian sinh trưởng");
-          showToast("🧪 Bón phân thành công (-40% thời gian)!");
-        }
-      } else if (tool === "instant") {
-        if (!slot || !slot.plant) {
-          if (!silent) showToast("⚡ Chọn chậu đang trồng cây để thu hoạch luôn!");
-          return false;
-        }
-        const cost = state.config.instantHarvestCost || 100;
-        if (state.gold < cost) {
-          if (!silent) showToast(`⚠️ Cần ${cost}💰 để thu hoạch ngay!`);
-          return false;
-        }
-        state.gold -= cost;
-        slot.plant.plantedAt = Date.now() - slot.plant.durationSec * 1000;
-        harvestPlant(lIdx, sIdx, silent);
-        if (!silent) showToast(`⚡ Thu hoạch ngay thành công (-${cost}💰)!`);
-        return true;
-      } else if (tool === "store") {
-        if (!slot || !slot.potId) {
-          if (!silent) showToast("📦 Ô này đang trống!");
-          return false;
-        }
-        if (!verifySecondaryPasswordGuard("cất chậu")) return false;
-        if (slot.plant && getPlantProgress(slot.plant) < 1) {
-          if (!silent) showToast("⚠️ Cây chưa chín, không thể cất chậu!");
-          return false;
-        }
-        if (slot.plant && getPlantProgress(slot.plant) >= 1) harvestPlant(lIdx, sIdx, true);
-        state.potInventory[slot.potId] = (state.potInventory[slot.potId] || 0) + 1;
-        layer.slots[sIdx] = null;
-        if (!silent) addLog("📦 Cất chậu về túi đồ");
+      if (mode === "pot") {
+        titleEl.textContent = `🪴 Chọn Chậu Đặt Vào ${layerName} (Ô #${sIdx + 1})`;
+        subEl.textContent = `Hiển thị đầy đủ ${POT_TYPES.length} loại chậu • Chạm để đặt ngay hoặc "+ Mua" nếu hết`;
+        gridEl.innerHTML = POT_TYPES.map(p => {
+          const unlocked = state.level >= p.reqLevel;
+          const owned = state.potInventory[p.id] || 0;
+          return `
+            <div onclick="${unlocked ? `pickPotForPendingSlot('${p.id}')` : `showToast('🔒 Cần đạt Cấp ${p.reqLevel.toLocaleString()} để dùng ${p.name}!')`}"
+              class="p-3 rounded-2xl border-2 cursor-pointer transition flex flex-col justify-between ${
+                unlocked ? `${p.color} hover:shadow-md` : "border-slate-200 bg-slate-100 opacity-75"
+              }">
+              <div class="flex items-center justify-between gap-1">
+                <span class="text-2xl">${p.icon}</span>
+                <span class="text-[11px] font-black px-2 py-0.5 rounded-full ${owned > 0 ? "bg-sky-600 text-white" : "bg-slate-200 text-slate-700"}">
+                  Đang có: ${owned}
+                </span>
+              </div>
+              <div class="text-xs sm:text-sm font-black text-slate-900 mt-1.5 flex items-center gap-1 flex-wrap">
+                <span>${p.name}</span>
+                ${p.isLimited ? `<span class="text-[9px] px-1.5 py-0.5 rounded bg-rose-500 text-white font-black">GIỚI HẠN</span>` : ""}
+              </div>
+              <div class="text-[10px] font-bold text-slate-600 mt-0.5">-${Math.round(p.speedBonus * 100)}% giờ • +${p.yieldBonus} sản lượng</div>
+              <div class="flex items-center justify-between gap-1 mt-2 pt-1.5 border-t border-black/5">
+                <span class="text-[11px] font-black text-amber-900">${unlocked ? `${p.price.toLocaleString()}💰` : `🔒 Lv.${p.reqLevel.toLocaleString()}`}</span>
+                ${unlocked ? `<button type="button" onclick="quickBuyPotInModal(event, '${p.id}')" class="px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-[10px] font-black shadow-xs">+ Mua</button>` : ""}
+              </div>
+            </div>
+          `;
+        }).join("");
+      } else {
+        const allCrops = Object.values(state.crops);
+        titleEl.textContent = `🌱 Chọn Hạt Giống Gieo Tại ${layerName} (Ô #${sIdx + 1})`;
+        subEl.textContent = `Hiển thị đầy đủ ${allCrops.length} loại hạt giống • Chạm vào hạt muốn trồng để gieo ngay`;
+        gridEl.innerHTML = allCrops.map(c => {
+          const unlocked = state.level >= c.reqLevel;
+          return `
+            <div onclick="${unlocked ? `pickSeedForPendingSlot('${c.id}')` : `showToast('🔒 Cần đạt Cấp ${c.reqLevel.toLocaleString()} để mở ${c.name}!')`}"
+              class="p-3 rounded-2xl border-2 cursor-pointer transition flex flex-col justify-between ${
+                unlocked ? "border-emerald-200 bg-emerald-50/40 hover:border-emerald-500 hover:bg-emerald-50 hover:shadow-md" : "border-slate-200 bg-slate-100 opacity-75"
+              }">
+              <div class="flex items-center justify-between gap-1">
+                <span class="text-2xl">${c.icon}</span>
+                <span class="text-[10px] font-black px-2 py-0.5 rounded-full ${unlocked ? "bg-emerald-100 text-emerald-800" : "bg-slate-200 text-slate-600"}">
+                  ${unlocked ? `Lv.${c.reqLevel} ✓` : `🔒 Lv.${c.reqLevel}`}
+                </span>
+              </div>
+              <div class="text-xs sm:text-sm font-black text-slate-900 mt-1.5 truncate">${c.name}</div>
+              <div class="text-[10px] font-bold text-slate-500 mt-0.5">⏱️ ${c.growSec}s • ✨ +${c.xp} XP</div>
+              <div class="flex items-center justify-between text-[11px] font-black mt-2 pt-1.5 border-t border-slate-200/70">
+                <span class="text-rose-700">Mua: ${c.seedCost.toLocaleString()}💰</span>
+                <span class="text-emerald-700">Bán: ${c.sellPrice.toLocaleString()}💰</span>
+              </div>
+            </div>
+          `;
+        }).join("");
       }
 
-      if (!silent) {
-        saveGame();
-        renderAll();
+      openModal("slot-picker-modal");
+    }
+
+    function quickBuyPotInModal(ev, potId) {
+      ev.stopPropagation();
+      buyPotInShop(potId);
+      if (pendingSlotTarget && pendingSlotTarget.mode === "pot") {
+        openSlotPickerModal("pot", pendingSlotTarget.lIdx, pendingSlotTarget.sIdx);
       }
-      return true;
     }
 
-    function harvestPlant(lIdx, sIdx, silent = false) {
-      const slot = state.layers[lIdx].slots[sIdx];
-      if (!slot || !slot.plant) return false;
-      const crop = state.crops[slot.plant.cropId] || Object.values(state.crops)[0];
-      const potMeta = POT_TYPES.find(p => p.id === slot.potId) || POT_TYPES[0];
-      const yieldCount = 1 + potMeta.yieldBonus;
-
-      state.storage[crop.id] = (state.storage[crop.id] || 0) + yieldCount;
-      state.xp += crop.xp;
-      slot.plant = null;
-
-      checkLevelUp();
-      if (!silent) {
-        addLog(`🌾 Thu hoạch +${yieldCount} ${crop.name} (+${crop.xp} XP)`);
-        showToast(`🌾 Thu hoạch +${yieldCount} ${crop.icon} ${crop.name} (+${crop.xp} XP)!`);
-        saveGame();
-        renderAll();
+    function pickPotForPendingSlot(potId) {
+      if (!pendingSlotTarget) return;
+      const { lIdx, sIdx } = pendingSlotTarget;
+      state.selectedPot = potId;
+      selectTool("pot");
+      const ok = applyToolToSlot("pot", lIdx, sIdx, false);
+      if (ok) {
+        closeModal("slot-picker-modal");
+        pendingSlotTarget = null;
       }
-      return true;
     }
 
-    // 3 Nút thao tác nhanh toàn vườn
-    function harvestAllGarden() {
-      if (activeGarden !== "me") return;
-      let harvested = 0;
-      state.layers.forEach((layer, lIdx) => {
-        if (!layer.unlocked) return;
-        layer.slots.forEach((slot, sIdx) => {
-          if (slot && slot.plant && getPlantProgress(slot.plant) >= 1) {
-            if (harvestPlant(lIdx, sIdx, true)) harvested++;
-          }
-        });
-      });
-      if (harvested === 0) return showToast("🌾 Chưa có cây nào chín để thu hoạch!");
-      addLog(`🌾 Thu hoạch nhanh toàn bộ ${harvested} chậu chín!`);
-      showToast(`🌾 Đã thu hoạch tất cả ${harvested} chậu chín!`);
-      saveGame();
-      renderAll();
-    }
-
-    function plantAllGarden() {
-      if (activeGarden !== "me") return;
-      const crop = state.crops[state.selectedSeed] || Object.values(state.crops)[0];
-      if (state.level < crop.reqLevel) {
-        return showToast(`🔒 Cần Cấp ${crop.reqLevel.toLocaleString()} để gieo hạt ${crop.name}!`);
-      }
-      let planted = 0;
-      state.layers.forEach((layer, lIdx) => {
-        if (!layer.unlocked) return;
-        layer.slots.forEach((slot, sIdx) => {
-          if (slot && slot.potId && !slot.plant && state.gold >= crop.seedCost) {
-            if (applyToolToSlot("seed", lIdx, sIdx, true)) planted++;
-          }
-        });
-      });
-      if (planted === 0) return showToast("🌱 Không có chậu trống hoặc không đủ vàng mua hạt!");
-      addLog(`🌱 Trồng nhanh ${planted} chậu ${crop.name}!`);
-      showToast(`🌱 Đã gieo ${crop.icon} ${crop.name} vào ${planted} chậu trống!`);
-      saveGame();
-      renderAll();
-    }
-
-    function careAllGarden() {
-      if (activeGarden !== "me") return;
-      let watered = 0;
-      let fertilized = 0;
-      state.layers.forEach((layer, lIdx) => {
-        if (!layer.unlocked) return;
-        layer.slots.forEach((slot, sIdx) => {
-          if (slot && slot.plant && getPlantProgress(slot.plant) < 1) {
-            if (!slot.plant.watered) {
-              if (applyToolToSlot("water", lIdx, sIdx, true)) watered++;
-            }
-            if (state.fert > 0 && getPlantProgress(slot.plant) < 1) {
-              if (applyToolToSlot("fert", lIdx, sIdx, true)) fertilized++;
-            }
-          }
-        });
-      });
-      if (watered === 0 && fertilized === 0) {
-        return showToast("💧🧪 Không có cây đang lớn cần chăm sóc hoặc đã hết phân bón!");
-      }
-      addLog(`💧🧪 Chăm sóc toàn vườn: tưới ${watered} cây, bón phân ${fertilized} cây!`);
-      showToast(`💧 Tưới ${watered} cây & 🧪 Bón phân ${fertilized} cây thành công!`);
-      saveGame();
-      renderAll();
-    }
-
-    // Kéo thả chậu giữa các ô
-    let draggedSlot = null;
-    function onSlotDragStart(ev, lIdx, sIdx) {
-      if (activeGarden !== "me") return;
-      draggedSlot = { lIdx, sIdx };
-      ev.dataTransfer.effectAllowed = "move";
-    }
-    function onSlotDragOver(ev) {
-      if (activeGarden !== "me" || !draggedSlot) return;
-      ev.preventDefault();
-      ev.currentTarget.classList.add("slot-drag-over");
-    }
-    function onSlotDragLeave(ev) {
-      ev.currentTarget.classList.remove("slot-drag-over");
-    }
-    function onSlotDrop(ev, targetL, targetS) {
-      ev.preventDefault();
-      ev.currentTarget.classList.remove("slot-drag-over");
-      if (!draggedSlot || activeGarden !== "me") return;
-      if (!state.layers[targetL].unlocked) return showToast("🔒 Tầng mây này chưa mở!");
-
-      const src = draggedSlot;
-      draggedSlot = null;
-      if (src.lIdx === targetL && src.sIdx === targetS) return;
-
-      const temp = state.layers[targetL].slots[targetS];
-      state.layers[targetL].slots[targetS] = state.layers[src.lIdx].slots[src.sIdx];
-      state.layers[src.lIdx].slots[src.sIdx] = temp;
-      addLog(`🔄 Di chuyển chậu từ Tầng ${src.lIdx + 1} sang Tầng ${targetL + 1}`);
-      saveGame();
-      renderAll();
-    }
-
-    // =========================================================
-    // THĂM VƯỜN BẠN BÈ (TRỒNG HỘ, TƯỚI HỘ, BÓN PHÂN HỘ, THU HỘ)
-    // =========================================================
-    function setFriendHelpMode(mode) {
-      friendHelpMode = mode;
-      const autoBtn = document.getElementById("fmode-auto");
-      const fertBtn = document.getElementById("fmode-fert");
-      if (autoBtn && fertBtn) {
-        autoBtn.className = `px-2.5 py-1 rounded-lg font-extrabold transition ${
-          mode === "auto" ? "bg-white text-indigo-900 shadow-sm" : "bg-indigo-900/50 text-white hover:bg-indigo-900/80"
-        }`;
-        fertBtn.className = `px-2.5 py-1 rounded-lg font-extrabold transition ${
-          mode === "fert" ? "bg-amber-400 text-amber-950 shadow-sm" : "bg-indigo-900/50 text-white hover:bg-indigo-900/80"
-        }`;
+    function pickSeedForPendingSlot(seedId) {
+      if (!pendingSlotTarget) return;
+      const { lIdx, sIdx } = pendingSlotTarget;
+      state.selectedSeed = seedId;
+      selectTool("seed");
+      const ok = applyToolToSlot("seed", lIdx, sIdx, false);
+      if (ok) {
+        closeModal("slot-picker-modal");
+        pendingSlotTarget = null;
       }
     }
 
@@ -3310,25 +3208,31 @@
       }
     }
 
-    async function adminAddPlayerXp() {
-      const targetId = document.getElementById("adm-addxp-id").value.trim();
-      const amount = Math.max(1, parseInt(document.getElementById("adm-addxp-amount").value, 10) || 0);
-      if (!/^\d{6}$/.test(targetId)) return showToast("⚠️ Nhập đúng mã ID 6 chữ số của người chơi!");
-      if (!amount) return showToast("⚠️ Nhập số XP muốn cộng thêm!");
+    async function adminResetFullAccount() {
+      const rawId = (document.getElementById("adm-reset-id")?.value || "").trim();
+      const targetId = rawId || currentUserId;
+      if (!/^\d{6}$/.test(targetId)) {
+        return showToast("⚠️ Nhập đúng mã ID 6 chữ số (hoặc để trống để reset cho chính bạn)!");
+      }
 
       if (targetId === currentUserId) {
-        state.xp += amount;
-        checkLevelUp();
+        const keepSec2 = state.secondaryPassword || "";
+        const keepName = state.userName;
+        const fresh = createFreshUserState(currentUserId, keepName);
+        fresh.secondaryPassword = keepSec2;
+        fresh.logs = ["💥 [Admin] Đã reset toàn bộ tài khoản về trạng thái mới bắt đầu!"];
+        state = fresh;
+        window.state = state;
         saveGame();
         renderAll();
         populateAdminPanel();
-        return showToast(`✨ Đã tự cộng +${amount.toLocaleString()} XP!`);
+        return showToast("💥 Đã reset toàn bộ tài khoản của bạn về mới tinh!");
       }
 
-      const ok = await window.cloudAddPlayerXp(targetId, amount);
+      const ok = window.cloudResetFullPlayerAccount ? await window.cloudResetFullPlayerAccount(targetId) : false;
       if (ok) {
-        addLog(`✨ [Admin] Đã cộng +${amount.toLocaleString()} XP cho người chơi #${targetId}`);
-        showToast(`✨ Đã tăng +${amount.toLocaleString()} XP cho ID #${targetId}!`);
+        addLog(`💥 [Admin] Đã reset toàn bộ tài khoản #${targetId} về mới tinh`);
+        showToast(`💥 Đã reset toàn bộ tài khoản ID #${targetId} về khởi đầu!`);
       } else {
         showToast("⚠️ Không tìm thấy người chơi này trên hệ thống!");
       }
