@@ -205,18 +205,18 @@
           <div>
             <div class="flex items-center gap-1.5 flex-wrap">
               <span id="ui-player-name" class="font-black text-sm sm:text-base text-slate-900">Nông Dân</span>
-              <span class="font-black text-xs text-sky-800 bg-sky-100 px-2 py-0.5 rounded-lg border border-sky-200">ID: <span id="ui-user-id">000000</span></span>
-              <button onclick="openAdminModal()" title="Mở Bảng Quản Trị Admin (Mật khẩu: 1998)"
-                class="text-[11px] font-black px-2 py-0.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-amber-300 transition">
-                👑 <span id="ui-rank-title">Newbie (Mốc 0+)</span>
+              <span class="px-2 py-0.5 rounded-lg bg-sky-100 text-sky-800 font-black text-[11px]">ID: <span id="ui-user-id">000000</span></span>
+              <button type="button" onclick="openAdminModal()" title="Mở Bảng Quản Trị Admin"
+                class="px-2 py-0.5 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 font-extrabold text-[11px] transition">
+                <span id="ui-rank-title">Newbie (Mốc 0+)</span>
               </button>
             </div>
             <div class="flex items-center gap-2 mt-1">
-              <span class="text-xs font-black text-indigo-700">Lv.<span id="ui-level">1</span>/100</span>
-              <div class="w-24 sm:w-28 h-2 bg-slate-200 rounded-full overflow-hidden">
-                <div id="ui-xp-bar" class="h-full bg-gradient-to-r from-indigo-500 to-purple-500 transition-all duration-300" style="width: 0%"></div>
+              <span class="text-xs font-black text-indigo-700">⭐ Lv.<span id="ui-level">1</span></span>
+              <div class="w-24 sm:w-32 h-2 bg-slate-200 rounded-full overflow-hidden">
+                <div id="ui-xp-bar" class="h-full bg-gradient-to-r from-indigo-500 to-sky-500 transition-all" style="width: 0%"></div>
               </div>
-              <span id="ui-xp-text" class="text-[10px] font-bold text-slate-500">0/100</span>
+              <span id="ui-xp-text" class="text-[10px] font-extrabold text-slate-500">0/100</span>
             </div>
           </div>
         </div>
@@ -656,46 +656,44 @@
             <label class="font-extrabold text-slate-600">Phí thu hoạch ngay (💰)</label>
             <input id="adm-instant-cost" type="number" class="w-full mt-1 p-2 rounded-xl border bg-white font-black" />
           </div>
-          <div class="col-span-2 sm:col-span-3 flex flex-wrap gap-2 pt-1">
+          <div class="col-span-2 sm:col-span-3 flex flex-wrap gap-2 pt-1 items-center">
             <button type="button" onclick="adminSaveGeneral()" class="bg-sky-600 hover:bg-sky-700 text-white font-black px-4 py-2 rounded-xl">
               💾 Lưu Tất Cả Tùy Chỉnh
             </button>
             <button type="button" onclick="adminUnlockAllLayers()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-black px-4 py-2 rounded-xl">
               ☁️ Mở Toàn Bộ 15 Tầng Mây
             </button>
+            <div class="flex items-center gap-1.5 bg-rose-50 border border-rose-200 px-2 py-1 rounded-xl">
+              <input id="adm-reset-id" type="text" maxlength="6" placeholder="ID 6 số (trống = tôi)"
+                class="w-36 px-2 py-1 rounded-lg border border-rose-200 bg-white font-black text-[11px] outline-none" />
+              <button type="button" onclick="adminResetToLevel1()" class="bg-rose-600 hover:bg-rose-700 text-white font-black px-3 py-1 rounded-lg">
+                🔄 Reset Về Lv.1
+              </button>
+            </div>
           </div>
         </div>
 
-        <!-- 1B. Phát thông báo cập nhật, Tăng EXP & Trừ tiền người chơi -->
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div class="bg-sky-50 border border-sky-200 p-3 rounded-2xl space-y-2">
-            <div class="font-black text-sky-950">📢 Phát Thông Báo Chào Mừng:</div>
-            <textarea id="adm-announcement-text" rows="2" placeholder="Nhập nội dung thông báo cập nhật gửi toàn bộ người chơi..."
-              class="w-full p-2 rounded-xl border border-sky-200 bg-white font-bold text-xs outline-none"></textarea>
-            <button type="button" onclick="adminPublishAnnouncement()" class="w-full py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-black text-xs">
+        <!-- 1B. Phát thông báo chào mừng & Tăng kinh nghiệm cho người chơi -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div class="bg-violet-50 border border-violet-200 p-3 rounded-2xl space-y-2">
+            <div class="font-black text-violet-950">📢 Phát Thông Báo Chào Mừng & Update:</div>
+            <textarea id="adm-announcement-text" rows="2" placeholder="Nhập thông báo cập nhật mới hiển thị khi đăng nhập..."
+              class="w-full p-2 rounded-xl border border-violet-200 bg-white font-bold text-xs outline-none"></textarea>
+            <button type="button" onclick="adminPublishAnnouncement()" class="bg-violet-600 hover:bg-violet-700 text-white font-black px-3.5 py-1.5 rounded-xl">
               📣 Phát Thông Báo Toàn Server
             </button>
           </div>
 
           <div class="bg-indigo-50 border border-indigo-200 p-3 rounded-2xl space-y-2">
-            <div class="font-black text-indigo-950">✨ Tăng Kinh Nghiệm (XP) Người Khác:</div>
-            <div class="grid grid-cols-2 gap-2">
-              <input id="adm-addxp-id" type="text" maxlength="6" placeholder="ID 6 số" class="p-2 rounded-xl border border-indigo-200 bg-white font-bold text-center" />
-              <input id="adm-addxp-amount" type="number" min="1" placeholder="Số XP (+)" class="p-2 rounded-xl border border-indigo-200 bg-white font-bold" />
+            <div class="font-black text-indigo-950">✨ Tăng Kinh Nghiệm (XP) Cho Người Chơi:</div>
+            <div class="flex gap-2">
+              <input id="adm-addxp-id" type="text" maxlength="6" placeholder="ID 6 số..."
+                class="w-28 p-2 rounded-xl border border-indigo-200 bg-white font-black text-xs outline-none" />
+              <input id="adm-addxp-amount" type="number" min="1" placeholder="Số XP..."
+                class="flex-1 p-2 rounded-xl border border-indigo-200 bg-white font-black text-xs outline-none" />
             </div>
-            <button type="button" onclick="adminAddPlayerXp()" class="w-full py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-black text-xs">
-              ⬆️ Cộng XP Cho Người Chơi
-            </button>
-          </div>
-
-          <div class="bg-rose-50 border border-rose-200 p-3 rounded-2xl space-y-2">
-            <div class="font-black text-rose-950">💸 Trừ Tiền Người Chơi:</div>
-            <div class="grid grid-cols-2 gap-2">
-              <input id="adm-deduct-id" type="text" maxlength="6" placeholder="ID 6 số (trống=mình)" class="p-2 rounded-xl border border-rose-200 bg-white font-bold text-center" />
-              <input id="adm-deduct-amount" type="number" min="1" placeholder="Số vàng trừ" class="p-2 rounded-xl border border-rose-200 bg-white font-bold" />
-            </div>
-            <button type="button" onclick="adminDeductPlayerGold()" class="w-full py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-black text-xs">
-              ➖ Trừ Tiền Ngay
+            <button type="button" onclick="adminAddPlayerXp()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-black px-3.5 py-1.5 rounded-xl">
+              🚀 Cộng Kinh Nghiệm Ngay
             </button>
           </div>
         </div>
@@ -1159,21 +1157,31 @@
       }
     };
 
-    window.cloudDeleteGlobalItem = async function (kind, itemId) {
+    window.cloudResetPlayerLevel1 = async function (targetId) {
       const user = await ensureFirebaseAuth();
-      if (!user || !itemId) return false;
+      if (!user || !targetId) return false;
       try {
-        const globalCatalogRef = doc(db, "sky_garden_global", "catalog");
-        if (kind === "crop") {
-          globalCustomCrops[itemId] = null;
-          await setDoc(globalCatalogRef, { crops: { [itemId]: null }, updatedAt: Date.now() }, { merge: true });
-        } else if (kind === "pot") {
-          globalCustomPots[itemId] = null;
-          await setDoc(globalCatalogRef, { pots: { [itemId]: null }, updatedAt: Date.now() }, { merge: true });
-        }
+        const ref = doc(db, "sky_garden_players", String(targetId));
+        const snap = await getDoc(ref);
+        if (!snap.exists()) return false;
+        const data = snap.data();
+        const layers = deserializeLayers(data.layers, window.build30CloudLayers());
+        layers.forEach((l, idx) => {
+          l.unlocked = idx === 0;
+        });
+
+        const logs = Array.isArray(data.logs) ? data.logs : [];
+        logs.unshift(`[${new Date().toLocaleTimeString("vi-VN").slice(0, 5)}] 🔄 Admin đã đặt lại cấp độ của bạn về Level 1 (0 XP)!`);
+        await setDoc(ref, {
+          level: 1,
+          xp: 0,
+          layers: serializeLayers(layers),
+          logs: logs.slice(0, 15),
+          updatedAt: Date.now()
+        }, { merge: true });
         return true;
       } catch (e) {
-        console.error("Lỗi xóa vật phẩm toàn cục:", e);
+        console.error("Lỗi reset cấp độ người chơi:", e);
         return false;
       }
     };
@@ -1943,6 +1951,8 @@
           window.cloudSubscribeMyGarden(id, (remoteState) => {
             if (!state || currentUserId !== id) return;
             state.gold = remoteState.gold;
+            state.level = remoteState.level || 1;
+            state.xp = remoteState.xp || 0;
             state.fert = remoteState.fert;
             state.potInventory = { ...state.potInventory, ...(remoteState.potInventory || {}) };
             state.storage = { ...state.storage, ...(remoteState.storage || {}) };
@@ -3267,29 +3277,34 @@
         addLog(`📢 [Admin] Phát thông báo cập nhật toàn server`);
         showToast("📣 Đã phát thông báo chào mừng tới toàn bộ người chơi!");
       } else {
-        showToast("⚠️ Lỗi kết nối khi phát thông báo!");
+        showToast("⚠️ Lỗi kết nối máy chủ khi phát thông báo!");
       }
     }
 
-    async function adminDeductPlayerGold() {
-      const targetId = document.getElementById("adm-deduct-id").value.trim() || currentUserId;
-      const amount = Math.max(1, parseInt(document.getElementById("adm-deduct-amount").value, 10) || 0);
-      if (!amount) return showToast("⚠️ Nhập số vàng cần trừ!");
-      if (!/^\d{6}$/.test(targetId)) return showToast("⚠️ Mã ID 6 chữ số không hợp lệ!");
-
-      if (targetId === currentUserId) {
-        state.gold = Math.max(0, state.gold - amount);
-        document.getElementById("adm-gold").value = state.gold;
-        addLog(`💸 [Admin] Trừ ${amount.toLocaleString()}💰 khỏi tài khoản`);
-        saveGame();
-        renderAll();
-        return showToast(`💸 Đã trừ ${amount.toLocaleString()}💰 của bạn!`);
+    async function adminResetToLevel1() {
+      const rawId = (document.getElementById("adm-reset-id")?.value || "").trim();
+      const targetId = rawId || currentUserId;
+      if (!/^\d{6}$/.test(targetId)) {
+        return showToast("⚠️ Nhập đúng mã ID 6 chữ số (hoặc để trống để reset cho chính bạn)!");
       }
 
-      const ok = await window.cloudDeductPlayerGold(targetId, amount);
+      if (targetId === currentUserId) {
+        state.level = 1;
+        state.xp = 0;
+        state.layers.forEach((l, idx) => {
+          l.unlocked = idx === 0;
+        });
+        addLog("🔄 [Admin] Đã reset cấp độ về Level 1 (0 XP)");
+        saveGame();
+        renderAll();
+        populateAdminPanel();
+        return showToast("🔄 Đã reset cấp độ của bạn về Level 1!");
+      }
+
+      const ok = window.cloudResetPlayerLevel1 ? await window.cloudResetPlayerLevel1(targetId) : false;
       if (ok) {
-        addLog(`💸 [Admin] Đã trừ ${amount.toLocaleString()}💰 của người chơi #${targetId}`);
-        showToast(`💸 Đã trừ ${amount.toLocaleString()}💰 của ID #${targetId}!`);
+        addLog(`🔄 [Admin] Đã reset cấp độ người chơi #${targetId} về Level 1`);
+        showToast(`🔄 Đã reset cấp độ của ID #${targetId} về Level 1!`);
       } else {
         showToast("⚠️ Không tìm thấy người chơi này trên hệ thống!");
       }
