@@ -339,7 +339,7 @@
           <div>
             <div id="friend-banner-title" class="font-black text-sm sm:text-base">Đang thăm vườn bạn bè</div>
             <div id="friend-banner-stats" class="text-xs font-black text-amber-200 mt-0.5">⭐ Cấp độ: Lv.-- • 💰 Vàng hiện có: --</div>
-            <div class="text-[11px] text-sky-100 mt-0.5">Chạm <b>chậu trống</b> để trồng hộ (+50% XP), chạm <b>cây đang lớn</b> để tưới/bón phân hộ (+50% XP), hoặc chạm <b>cây chín</b> để thu hoạch hộ (+50% giá & XP)!</div>
+            <div class="text-[11px] text-sky-100 mt-0.5">Chạm <b>ô trống</b> để đặt chậu hộ, chạm <b>chậu trống</b> để trồng hộ (+50% XP), chạm <b>cây đang lớn</b> để tưới/bón phân hộ (+50% XP), hoặc chạm <b>cây chín</b> để thu hoạch hộ (+50% giá & XP)!</div>
           </div>
         </div>
         <div class="flex items-center gap-2">
@@ -356,12 +356,14 @@
       <div class="bg-white/15 backdrop-blur-sm rounded-xl p-2 flex flex-wrap items-center gap-2 text-xs">
         <span class="font-black text-amber-200">🤝 Chế độ giúp bạn:</span>
         <button id="fmode-auto" onclick="setFriendHelpMode('auto')" class="px-2.5 py-1 rounded-lg font-extrabold bg-white text-indigo-900 shadow-sm">
-          ✨ Tự động (Trồng / Tưới / Thu)
+          ✨ Tự động (Đặt chậu / Trồng / Tưới / Thu)
         </button>
         <button id="fmode-fert" onclick="setFriendHelpMode('fert')" class="px-2.5 py-1 rounded-lg font-extrabold bg-indigo-900/50 text-white hover:bg-indigo-900/80">
           🧪 Bón phân hộ (-40% giờ, +50% XP)
         </button>
-        <div class="flex items-center gap-1 ml-auto">
+        <div class="flex items-center gap-1.5 ml-auto flex-wrap">
+          <span class="text-[11px] font-bold text-sky-100">Chậu đặt hộ:</span>
+          <select id="friend-pot-select" onchange="state.selectedPot = this.value" class="px-2 py-1 rounded-lg text-slate-900 font-extrabold bg-white outline-none text-xs"></select>
           <span class="text-[11px] font-bold text-sky-100">Hạt trồng hộ:</span>
           <select id="friend-seed-select" onchange="state.selectedSeed = this.value" class="px-2 py-1 rounded-lg text-slate-900 font-extrabold bg-white outline-none text-xs"></select>
         </div>
@@ -379,414 +381,18 @@
   </div>
 
   <!-- ========================================================= -->
-  <!-- POPUP THÔNG BÁO CHÀO MỪNG & MẬT KHẨU CẤP 2 BẢO VỆ ĐỒ      -->
+  <!-- POPUP BẢNG CẤP ĐỘ & MỞ KHÓA                               -->
   <!-- ========================================================= -->
-  <div id="welcome-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
-    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border-2 border-sky-300 space-y-4 text-center max-h-[90vh] overflow-y-auto">
-      <div class="text-5xl">🌤️🎉☁️</div>
-      <h3 id="welcome-modal-title" class="text-xl font-black text-sky-950">Chào Mừng Trở Lại Khu Vườn!</h3>
-      <div class="bg-sky-50 border border-sky-200 rounded-2xl p-3.5 text-left space-y-1.5">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-black text-sky-900 uppercase">📢 Bản tin & Cập nhật mới:</span>
-          <span id="welcome-update-time" class="text-[10px] font-bold text-slate-400">Hôm nay</span>
-        </div>
-        <p id="welcome-update-body" class="text-xs sm:text-sm font-bold text-slate-700 leading-relaxed whitespace-pre-line">
-          Chào mừng bạn đến với Khu Vườn Trên Mây phiên bản 15 tầng mây mới! Hãy trồng cây, ghé thăm vườn bạn bè và giao thương tại Chợ Nông Sản nhé!
-        </p>
-      </div>
-
-      <!-- Khu vực thiết lập / xác thực Mật khẩu cấp 2 chống hack đồ -->
-      <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-3.5 text-left space-y-2.5">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-black text-amber-950">🛡️ Bảo Mật Mật Khẩu Cấp 2 (Chống Hack Đồ)</span>
-          <span id="sec2-status-badge" class="text-[10px] font-black px-2 py-0.5 rounded-full bg-rose-100 text-rose-700">Chưa bật</span>
-        </div>
-        <p id="sec2-desc" class="text-[11px] font-bold text-slate-600">
-          Đặt mật khẩu cấp 2 để bảo vệ tài khoản và các thao tác chuyển quà, bán đồ trên chợ, cất chậu.
-        </p>
-
-        <!-- Form thiết lập mới / xác thực mật khẩu cấp 2 -->
-        <div id="sec2-verify-box" class="flex gap-2">
-          <input id="sec2-pass-input" type="password" maxlength="12" placeholder="Nhập mật khẩu cấp 2..."
-            onkeydown="if(event.key==='Enter'){ event.preventDefault(); handleWelcomeSec2Action(); }"
-            class="flex-1 px-3 py-2 rounded-xl border border-amber-300 bg-white text-xs font-black outline-none focus:border-amber-500" />
-          <button type="button" onclick="handleWelcomeSec2Action()" id="sec2-action-btn"
-            class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-black text-xs shrink-0">
-            🔐 Đặt MK Cấp 2
-          </button>
-        </div>
-
-        <!-- Form đổi mật khẩu cấp 2 (chỉ hiện sau khi đã xác thực đúng MK cũ) -->
-        <div id="sec2-change-box" class="hidden space-y-2 pt-2 border-t border-amber-200">
-          <div class="text-[11px] font-black text-amber-900">🔄 Đổi Mật Khẩu Cấp 2 (Phải nhập đúng MK cũ):</div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            <input id="sec2-old-input" type="password" maxlength="12" placeholder="Mật khẩu cấp 2 cũ..."
-              class="px-3 py-2 rounded-xl border border-amber-300 bg-white text-xs font-black outline-none focus:border-amber-500" />
-            <input id="sec2-new-input" type="password" maxlength="12" placeholder="Mật khẩu cấp 2 mới..."
-              class="px-3 py-2 rounded-xl border border-amber-300 bg-white text-xs font-black outline-none focus:border-amber-500" />
-          </div>
-          <button type="button" onclick="handleChangeSec2Password()"
-            class="w-full py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-black text-xs">
-            🔄 Xác Nhận Đổi MK Cấp 2
-          </button>
-        </div>
-      </div>
-
-      <div class="flex gap-2">
-        <button id="welcome-logout-btn" type="button" onclick="closeModal('welcome-modal'); logoutAccount();"
-          class="hidden py-3 px-4 rounded-2xl bg-rose-500 hover:bg-rose-600 text-white font-black text-sm shrink-0">
-          🚪 Thoát
-        </button>
-        <button id="welcome-enter-btn" type="button" onclick="closeWelcomeModalSafely()"
-          class="btn-3d w-full py-3 rounded-2xl bg-sky-500 hover:bg-sky-600 text-white font-black text-sm shadow-[0_4px_0_#0369a1]">
-          🌱 Bắt Đầu Chăm Vườn
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ========================================================= -->
-  <!-- POPUP CỬA HÀNG CHẬU & VẬT PHẨM                            -->
-  <!-- ========================================================= -->
-  <div id="shop-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
-    <div class="bg-white rounded-3xl max-w-2xl w-full p-5 sm:p-6 shadow-2xl border-2 border-amber-200 max-h-[88vh] flex flex-col">
+  <div id="level-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-3xl max-w-2xl w-full p-5 sm:p-6 shadow-2xl border-2 border-indigo-200 max-h-[88vh] flex flex-col">
       <div class="flex items-center justify-between pb-3 border-b border-slate-100">
         <div>
-          <h3 class="text-lg font-black text-amber-950">🛒 Cửa Hàng Vật Phẩm & Chậu Cao Cấp</h3>
-          <p class="text-xs font-bold text-slate-500">Chậu xịn rút ngắn thời gian sinh trưởng & tăng sản lượng thu hoạch</p>
+          <h3 class="text-lg font-black text-indigo-950">🏆 Bảng Cấp Độ & Mốc Mở Khóa (Lv.1 - Lv.100)</h3>
+          <p class="text-xs font-bold text-slate-500">Chi tiết các tầng mây, loại chậu cao cấp và 15 giống cây mở khóa theo cấp</p>
         </div>
-        <button onclick="closeModal('shop-modal')" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 font-black">✕</button>
+        <button onclick="closeModal('level-modal')" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 font-black">✕</button>
       </div>
-
-      <div class="overflow-y-auto py-3 space-y-4">
-        <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3 flex items-center justify-between">
-          <div>
-            <div class="font-black text-sm text-emerald-950">🧪 Phân Bón Siêu Tốc (-40% thời gian)</div>
-            <div class="text-xs font-bold text-emerald-700">Đang có trong túi: <span id="shop-fert-owned">0</span> túi</div>
-          </div>
-          <button onclick="buyFertilizer()" class="btn-3d bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs px-4 py-2.5 rounded-xl shadow-[0_3px_0_#065f46]">
-            Mua 1 Túi (<span id="shop-fert-price">25</span>💰)
-          </button>
-        </div>
-
-        <div>
-          <div class="text-xs font-black text-slate-700 uppercase mb-2">🪴 Danh Sách Chậu Cây (Chia đều tới Lv.70):</div>
-          <div id="shop-pots-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ========================================================= -->
-  <!-- POPUP KHO NÔNG SẢN                                        -->
-  <!-- ========================================================= -->
-  <div id="warehouse-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
-    <div class="bg-white rounded-3xl max-w-xl w-full p-5 sm:p-6 shadow-2xl border-2 border-emerald-200 max-h-[88vh] flex flex-col">
-      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
-        <div>
-          <h3 class="text-lg font-black text-emerald-950">📦 Kho Nông Sản Thu Hoạch</h3>
-          <p class="text-xs font-bold text-slate-500">Bán nông sản nhận vàng và điểm kinh nghiệm (XP)</p>
-        </div>
-        <div class="flex items-center gap-2">
-          <button onclick="sellAllCrops()" class="btn-3d bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs px-3 py-2 rounded-xl shadow-[0_2px_0_#065f46]">
-            💰 Bán Tất Cả
-          </button>
-          <button onclick="closeModal('warehouse-modal')" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 font-black">✕</button>
-        </div>
-      </div>
-      <div id="warehouse-list" class="overflow-y-auto py-3 space-y-2"></div>
-    </div>
-  </div>
-
-  <!-- ========================================================= -->
-  <!-- POPUP CHỢ NÔNG SẢN TRỰC TUYẾN (BUÔN BÁN VỚI NGƯỜI KHÁC)   -->
-  <!-- ========================================================= -->
-  <div id="market-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
-    <div class="bg-white rounded-3xl max-w-2xl w-full p-5 sm:p-6 shadow-2xl border-2 border-violet-200 max-h-[90vh] flex flex-col">
-      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
-        <div>
-          <h3 class="text-lg font-black text-violet-950">🏪 Chợ Nông Sản Trực Tuyến</h3>
-          <p class="text-xs font-bold text-slate-500">Đăng bán nông sản từ kho hoặc mua hàng của người chơi khác</p>
-        </div>
-        <button onclick="closeModal('market-modal')" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 font-black">✕</button>
-      </div>
-
-      <div class="overflow-y-auto py-3 space-y-4">
-        <!-- Khu vực đăng bán nông sản -->
-        <div class="bg-violet-50 border border-violet-200 rounded-2xl p-3 space-y-2.5">
-          <div class="font-black text-xs text-violet-950 uppercase">📤 Đăng Bán Nông Sản Của Bạn:</div>
-          <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
-            <select id="market-sell-crop" onchange="onMarketCropChange()" class="sm:col-span-2 px-3 py-2 rounded-xl border border-violet-200 bg-white font-extrabold text-xs outline-none"></select>
-            <input id="market-sell-qty" type="number" min="1" value="1" placeholder="Số lượng"
-              class="px-3 py-2 rounded-xl border border-violet-200 bg-white font-extrabold text-xs outline-none" />
-            <input id="market-sell-price" type="number" min="1" value="20" placeholder="Tổng giá vàng"
-              class="px-3 py-2 rounded-xl border border-violet-200 bg-white font-extrabold text-xs outline-none" />
-          </div>
-          <div class="flex items-center justify-between">
-            <span id="market-sell-hint" class="text-[11px] font-bold text-violet-700">Trong kho: 0</span>
-            <button onclick="postMarketListing()" class="btn-3d bg-violet-600 hover:bg-violet-700 text-white font-black text-xs px-4 py-2 rounded-xl shadow-[0_3px_0_#4338ca]">
-              🏷️ Đăng Lên Chợ
-            </button>
-          </div>
-        </div>
-
-        <!-- Danh sách sạp hàng đang rao bán -->
-        <div>
-          <div class="font-black text-xs text-slate-700 uppercase mb-2">🛍️ Sạp Hàng Đang Rao Bán Trực Tuyến:</div>
-          <div id="market-listings-container" class="space-y-2"></div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ========================================================= -->
-  <!-- POPUP TẶNG VẬT PHẨM CHO BẠN BÈ                            -->
-  <!-- ========================================================= -->
-  <div id="gift-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
-    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border-2 border-pink-200 space-y-4">
-      <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
-        <h3 class="text-lg font-black text-pink-700">🎁 Tặng Vật Phẩm Cho Bạn Bè</h3>
-        <button onclick="closeModal('gift-modal')" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 font-black">✕</button>
-      </div>
-
-      <div class="space-y-3 text-xs">
-        <div>
-          <label class="block font-extrabold text-slate-600 mb-1">ID Bạn Bè Nhận Quà (6 chữ số):</label>
-          <input id="gift-target-id" type="text" maxlength="6" placeholder="Nhập ID 6 số của bạn bè..."
-            class="w-full px-3 py-2.5 rounded-xl border-2 border-pink-200 font-black text-sm outline-none focus:border-pink-500" />
-        </div>
-
-        <div>
-          <label class="block font-extrabold text-slate-600 mb-1">Chọn Loại Quà Tặng:</label>
-          <select id="gift-item-select" class="w-full px-3 py-2.5 rounded-xl border-2 border-pink-200 font-extrabold bg-white outline-none"></select>
-        </div>
-
-        <div>
-          <label class="block font-extrabold text-slate-600 mb-1">Số Lượng Tặng:</label>
-          <input id="gift-amount" type="number" min="1" value="1"
-            class="w-full px-3 py-2.5 rounded-xl border-2 border-pink-200 font-black text-sm outline-none focus:border-pink-500" />
-        </div>
-
-        <button onclick="sendGiftToFriend()" class="btn-3d w-full py-3 rounded-2xl bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-600 hover:to-rose-600 text-white font-black text-sm shadow-[0_4px_0_#be123c]">
-          🚀 Gửi Quà Ngay
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ========================================================= -->
-  <!-- POPUP ĐỔI TÊN TÀI KHOẢN (NÚT ĐỔI TÊN)                     -->
-  <!-- ========================================================= -->
-  <div id="settings-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
-    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border-2 border-slate-200 space-y-4">
-      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-        <h3 class="text-lg font-black text-slate-800">⚙️ Cài Đặt Tài Khoản</h3>
-        <button onclick="closeModal('settings-modal')" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 font-black">✕</button>
-      </div>
-      <div class="space-y-3">
-        <div>
-          <label class="block text-xs font-extrabold text-slate-600 mb-1">Đổi tên hiển thị của bạn:</label>
-          <input id="settings-new-name" type="text" maxlength="18" placeholder="Nhập tên mới..."
-            class="w-full px-4 py-2.5 rounded-xl border-2 border-sky-200 font-extrabold text-sm outline-none focus:border-sky-500" />
-        </div>
-        <button onclick="saveNewAccountName()" class="btn-3d w-full py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-black text-sm shadow-[0_3px_0_#0369a1]">
-          💾 Lưu Tên Mới
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ========================================================= -->
-  <!-- POPUP BẢNG QUẢN TRỊ ADMIN (MẬT KHẨU: 1998)                -->
-  <!-- ========================================================= -->
-  <div id="admin-modal" class="fixed inset-0 bg-slate-900/65 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
-    <div class="bg-white rounded-3xl max-w-3xl w-full p-6 shadow-2xl border-2 border-amber-300 max-h-[90vh] flex flex-col">
-      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-        <h3 class="text-lg font-black text-slate-900">👑 Hệ Thống Quản Trị Admin</h3>
-        <button onclick="closeModal('admin-modal')" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 font-black">✕</button>
-      </div>
-
-      <!-- Khung nhập mật khẩu -->
-      <div id="admin-lock-view" class="py-8 text-center space-y-4">
-        <div class="inline-block px-4 py-1.5 rounded-full bg-amber-100 text-amber-800 font-extrabold text-xs">
-          Khu vực dành riêng cho Quản Trị Viên
-        </div>
-        <p class="text-sm font-bold text-slate-600">Nhập mật khẩu quản trị để mở khóa toàn bộ quyền chỉnh sửa:</p>
-        <form onsubmit="event.preventDefault(); unlockAdminPanel();" class="max-w-xs mx-auto flex gap-2">
-          <input id="admin-pass-input" type="password" autocomplete="new-password" placeholder="Nhập mật khẩu..."
-            class="w-full px-3 py-2 rounded-xl border-2 border-slate-200 text-center font-black outline-none focus:border-amber-500" />
-          <button type="submit" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-black text-sm shrink-0">
-            Mở
-          </button>
-        </form>
-      </div>
-
-      <!-- Bảng điều khiển Admin -->
-      <div id="admin-panel-view" class="hidden overflow-y-auto py-3 space-y-4 text-xs">
-        <div class="bg-amber-50 border border-amber-200 p-3 rounded-2xl flex flex-wrap items-center justify-between gap-2">
-          <span class="font-black text-amber-950">⚡ Thao tác nhanh khu vườn:</span>
-          <button type="button" onclick="adminInstantHarvestAll()" class="btn-3d bg-emerald-600 hover:bg-emerald-700 text-white font-black px-3.5 py-2 rounded-xl shadow-[0_2px_0_#065f46]">
-            🌾 Thu Hoạch Luôn Toàn Bộ Vườn (Không Chờ)
-          </button>
-        </div>
-
-        <!-- 1. Tùy chỉnh tài nguyên, cấp độ, XP & giá hệ thống -->
-        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 bg-slate-50 p-3 rounded-2xl border border-slate-200">
-          <div>
-            <label class="font-extrabold text-slate-600">💰 Vàng hiện có</label>
-            <input id="adm-gold" type="number" class="w-full mt-1 p-2 rounded-xl border bg-white font-black" />
-          </div>
-          <div>
-            <label class="font-extrabold text-slate-600">⭐ Cấp độ (1 - 100)</label>
-            <input id="adm-level" type="number" min="1" max="100" class="w-full mt-1 p-2 rounded-xl border bg-white font-black" />
-          </div>
-          <div>
-            <label class="font-extrabold text-slate-600">✨ Kinh nghiệm (XP)</label>
-            <input id="adm-xp" type="number" min="0" class="w-full mt-1 p-2 rounded-xl border bg-white font-black" />
-          </div>
-          <div>
-            <label class="font-extrabold text-slate-600">🧪 Túi phân bón</label>
-            <input id="adm-fert" type="number" class="w-full mt-1 p-2 rounded-xl border bg-white font-black" />
-          </div>
-          <div>
-            <label class="font-extrabold text-slate-600">Giá phân bón (💰)</label>
-            <input id="adm-fert-price" type="number" class="w-full mt-1 p-2 rounded-xl border bg-white font-black" />
-          </div>
-          <div>
-            <label class="font-extrabold text-slate-600">Phí thu hoạch ngay (💰)</label>
-            <input id="adm-instant-cost" type="number" class="w-full mt-1 p-2 rounded-xl border bg-white font-black" />
-          </div>
-          <div class="col-span-2 sm:col-span-3 flex flex-wrap gap-2 pt-1 items-center">
-            <button type="button" onclick="adminSaveGeneral()" class="bg-sky-600 hover:bg-sky-700 text-white font-black px-4 py-2 rounded-xl">
-              💾 Lưu Tất Cả Tùy Chỉnh
-            </button>
-            <button type="button" onclick="adminUnlockAllLayers()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-black px-4 py-2 rounded-xl">
-              ☁️ Mở Toàn Bộ 15 Tầng Mây
-            </button>
-            <div class="flex flex-wrap items-center gap-1.5 bg-rose-50 border border-rose-200 px-2.5 py-1.5 rounded-xl">
-              <input id="adm-reset-id" type="text" maxlength="6" placeholder="ID 6 số (trống = tôi)"
-                class="w-36 px-2 py-1 rounded-lg border border-rose-200 bg-white font-black text-[11px] outline-none" />
-              <button type="button" onclick="adminResetToLevel1()" class="bg-amber-600 hover:bg-amber-700 text-white font-black px-2.5 py-1 rounded-lg">
-                🔄 Reset Về Lv.1
-              </button>
-              <button type="button" onclick="adminResetFullAccount()" class="bg-rose-600 hover:bg-rose-700 text-white font-black px-2.5 py-1 rounded-lg">
-                💥 Reset Toàn Bộ TK
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <!-- 1B. Phát thông báo chào mừng & Tăng kinh nghiệm cho người chơi -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-          <div class="bg-violet-50 border border-violet-200 p-3 rounded-2xl space-y-2">
-            <div class="font-black text-violet-950">📢 Phát Thông Báo Chào Mừng & Update:</div>
-            <textarea id="adm-announcement-text" rows="2" placeholder="Nhập thông báo cập nhật mới hiển thị khi đăng nhập..."
-              class="w-full p-2 rounded-xl border border-violet-200 bg-white font-bold text-xs outline-none"></textarea>
-            <button type="button" onclick="adminPublishAnnouncement()" class="bg-violet-600 hover:bg-violet-700 text-white font-black px-3.5 py-1.5 rounded-xl">
-              📣 Phát Thông Báo Toàn Server
-            </button>
-          </div>
-
-          <div class="bg-indigo-50 border border-indigo-200 p-3 rounded-2xl space-y-2">
-            <div class="font-black text-indigo-950">✨ Tăng Kinh Nghiệm (XP) Cho Người Chơi:</div>
-            <div class="flex gap-2">
-              <input id="adm-addxp-id" type="text" maxlength="6" placeholder="ID 6 số..."
-                class="w-28 p-2 rounded-xl border border-indigo-200 bg-white font-black text-xs outline-none" />
-              <input id="adm-addxp-amount" type="number" min="1" placeholder="Số XP..."
-                class="flex-1 p-2 rounded-xl border border-indigo-200 bg-white font-black text-xs outline-none" />
-            </div>
-            <button type="button" onclick="adminAddPlayerXp()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-black px-3.5 py-1.5 rounded-xl">
-              🚀 Cộng Kinh Nghiệm Ngay
-            </button>
-          </div>
-        </div>
-
-        <!-- 2A. Thêm cây mới & Đồng bộ tất cả -->
-        <div class="bg-emerald-50/70 p-3 rounded-2xl border border-emerald-200 space-y-2">
-          <div class="font-black text-emerald-900">➕ Thêm Giống Cây Mới (Đồng bộ toàn server)</div>
-          <div class="grid grid-cols-2 sm:grid-cols-6 gap-2">
-            <div>
-              <span class="text-[10px] font-bold text-slate-500 block">Biểu tượng</span>
-              <input id="new-crop-icon" type="text" placeholder="Icon (vd: 🍒)" class="w-full p-2 rounded-xl border bg-white font-bold" />
-            </div>
-            <div>
-              <span class="text-[10px] font-bold text-slate-500 block">Tên cây</span>
-              <input id="new-crop-name" type="text" placeholder="Tên cây" class="w-full p-2 rounded-xl border bg-white font-bold" />
-            </div>
-            <div>
-              <span class="text-[10px] font-bold text-slate-500 block">Cấp mở khóa</span>
-              <input id="new-crop-lvl" type="number" min="1" max="100" placeholder="Cấp mở" class="w-full p-2 rounded-xl border bg-white font-bold" />
-            </div>
-            <div>
-              <span class="text-[10px] font-bold text-slate-500 block">Tiền mua hạt (💰)</span>
-              <input id="new-crop-seed" type="number" min="1" placeholder="Giá mua" class="w-full p-2 rounded-xl border bg-white font-bold" />
-            </div>
-            <div>
-              <span class="text-[10px] font-bold text-slate-500 block">Tiền bán quả (💰)</span>
-              <input id="new-crop-sell" type="number" min="1" placeholder="Giá bán" class="w-full p-2 rounded-xl border bg-white font-bold" />
-            </div>
-            <div>
-              <span class="text-[10px] font-bold text-slate-500 block">Thời gian (giây)</span>
-              <input id="new-crop-sec" type="number" min="2" placeholder="Số giây" class="w-full p-2 rounded-xl border bg-white font-bold" />
-            </div>
-          </div>
-          <button type="button" onclick="adminAddNewCrop()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-black px-3.5 py-2 rounded-xl">
-            + Thêm Cây & Đồng Bộ Toàn Server
-          </button>
-        </div>
-
-        <!-- 2B. Thêm chậu mới & Đồng bộ tất cả -->
-        <div class="bg-sky-50/80 p-3 rounded-2xl border border-sky-200 space-y-2">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <span class="font-black text-sky-900">🪴 Thêm Loại Chậu Mới (Đồng bộ toàn server)</span>
-            <label class="inline-flex items-center gap-1.5 bg-amber-100 border border-amber-300 px-2.5 py-1 rounded-xl cursor-pointer font-black text-amber-900 text-[11px]">
-              <input id="new-pot-limited" type="checkbox" class="accent-amber-600 w-3.5 h-3.5" />
-              <span>⭐ Chậu Đặc Biệt Phiên Bản Giới Hạn</span>
-            </label>
-          </div>
-          <div class="grid grid-cols-2 sm:grid-cols-6 gap-2">
-            <div>
-              <span class="text-[10px] font-bold text-slate-500 block">Biểu tượng</span>
-              <input id="new-pot-icon" type="text" placeholder="Icon (vd: 🏺)" class="w-full p-2 rounded-xl border bg-white font-bold" />
-            </div>
-            <div>
-              <span class="text-[10px] font-bold text-slate-500 block">Tên chậu</span>
-              <input id="new-pot-name" type="text" placeholder="Tên chậu" class="w-full p-2 rounded-xl border bg-white font-bold" />
-            </div>
-            <div>
-              <span class="text-[10px] font-bold text-slate-500 block">Cấp mở khóa</span>
-              <input id="new-pot-lvl" type="number" min="1" max="100" placeholder="Cấp mở" class="w-full p-2 rounded-xl border bg-white font-bold" />
-            </div>
-            <div>
-              <span class="text-[10px] font-bold text-slate-500 block">Giá mua chậu (💰)</span>
-              <input id="new-pot-price" type="number" min="1" placeholder="Giá mua" class="w-full p-2 rounded-xl border bg-white font-bold" />
-            </div>
-            <div>
-              <span class="text-[10px] font-bold text-slate-500 block">Giảm giờ (%)</span>
-              <input id="new-pot-speed" type="number" min="0" max="90" placeholder="VD: 20" class="w-full p-2 rounded-xl border bg-white font-bold" />
-            </div>
-            <div>
-              <span class="text-[10px] font-bold text-slate-500 block">Thưởng sản lượng</span>
-              <input id="new-pot-yield" type="number" min="0" max="20" placeholder="VD: 2" class="w-full p-2 rounded-xl border bg-white font-bold" />
-            </div>
-          </div>
-          <button type="button" onclick="adminAddNewPot()" class="bg-sky-600 hover:bg-sky-700 text-white font-black px-3.5 py-2 rounded-xl">
-            + Thêm Chậu & Đồng Bộ Toàn Server
-          </button>
-        </div>
-
-        <!-- 3. Quản lý & Xóa chậu đã thêm -->
-        <div>
-          <div class="font-black text-slate-700 mb-1.5">🪴 Danh sách Chậu Cây (Có thể xóa chậu đã thêm):</div>
-          <div id="admin-pots-table" class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 max-h-40 overflow-y-auto border border-slate-200 rounded-2xl p-2 bg-slate-50"></div>
-        </div>
-
-        <!-- 4. Tùy chỉnh giá, kinh nghiệm & Xóa cây đã thêm -->
-        <div>
-          <div class="font-black text-slate-700 mb-1.5">📋 Tùy chỉnh giá hạt, giá bán, kinh nghiệm (XP), thời gian & xóa cây:</div>
-          <div id="admin-crops-table" class="space-y-1.5 max-h-56 overflow-y-auto border border-slate-200 rounded-2xl p-2 bg-slate-50"></div>
-        </div>
-      </div>
+      <div id="level-roadmap-list" class="overflow-y-auto py-3 space-y-2.5"></div>
     </div>
   </div>
 
@@ -803,6 +409,347 @@
         <button onclick="closeModal('slot-picker-modal')" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 font-black">✕</button>
       </div>
       <div id="slot-picker-grid" class="overflow-y-auto py-3 grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- POPUP CỬA HÀNG                                            -->
+  <!-- ========================================================= -->
+  <div id="shop-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-3xl max-w-2xl w-full p-5 sm:p-6 shadow-2xl border-2 border-amber-200 max-h-[88vh] flex flex-col">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+        <div>
+          <h3 class="text-lg font-black text-amber-950">🛒 Cửa Hàng Vật Phẩm & Chậu Cây</h3>
+          <p class="text-xs font-bold text-slate-500">Mua phân bón tăng tốc & nâng cấp các loại chậu cao cấp</p>
+        </div>
+        <button onclick="closeModal('shop-modal')" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 font-black">✕</button>
+      </div>
+      <div class="overflow-y-auto py-3 space-y-3">
+        <div class="p-3.5 rounded-2xl bg-emerald-50 border-2 border-emerald-200 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-3">
+            <span class="text-3xl">🧪</span>
+            <div>
+              <div class="font-black text-sm text-emerald-950">Phân Bón Cao Cấp <span class="text-xs text-emerald-700">(Đang có: <span id="shop-fert-owned">0</span>)</span></div>
+              <div class="text-xs font-bold text-slate-600">Giảm ngay 40% thời gian sinh trưởng của cây</div>
+            </div>
+          </div>
+          <button onclick="buyFertilizer()" class="btn-3d px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs shadow-[0_2px_0_#065f46] shrink-0">
+            Mua (<span id="shop-fert-price">25</span>💰)
+          </button>
+        </div>
+        <div id="shop-pots-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- POPUP KHO NÔNG SẢN                                        -->
+  <!-- ========================================================= -->
+  <div id="warehouse-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-3xl max-w-2xl w-full p-5 sm:p-6 shadow-2xl border-2 border-emerald-200 max-h-[88vh] flex flex-col">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+        <div>
+          <h3 class="text-lg font-black text-emerald-950">📦 Kho Nông Sản Thu Hoạch</h3>
+          <p class="text-xs font-bold text-slate-500">Bán nông sản để nhận Vàng và Kinh nghiệm (XP)</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="sellAllCrops()" class="btn-3d px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-black text-xs shadow-[0_2px_0_#b45309]">
+            💰 Bán Tất Cả
+          </button>
+          <button onclick="closeModal('warehouse-modal')" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 font-black">✕</button>
+        </div>
+      </div>
+      <div id="warehouse-list" class="overflow-y-auto py-3 space-y-2"></div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- POPUP CHỢ NÔNG SẢN TRỰC TUYẾN                             -->
+  <!-- ========================================================= -->
+  <div id="market-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-3xl max-w-2xl w-full p-5 sm:p-6 shadow-2xl border-2 border-violet-200 max-h-[88vh] flex flex-col">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+        <div>
+          <h3 class="text-lg font-black text-violet-950">🏪 Chợ Giao Thương Nông Sản Trực Tuyến</h3>
+          <p class="text-xs font-bold text-slate-500">Rao bán nông sản của bạn hoặc mua từ người chơi khác</p>
+        </div>
+        <button onclick="closeModal('market-modal')" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 font-black">✕</button>
+      </div>
+      <div class="overflow-y-auto py-3 space-y-4">
+        <div class="p-3.5 rounded-2xl bg-violet-50 border border-violet-200 space-y-2.5">
+          <div class="font-black text-xs sm:text-sm text-violet-950">📤 Đăng Bán Nông Sản Lên Chợ</div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <select id="market-sell-crop" onchange="onMarketCropChange()" class="px-3 py-2 rounded-xl border border-violet-200 bg-white font-extrabold text-xs"></select>
+            <input id="market-sell-qty" type="number" min="1" value="1" placeholder="Số lượng" class="px-3 py-2 rounded-xl border border-violet-200 bg-white font-extrabold text-xs" />
+            <input id="market-sell-price" type="number" min="1" value="20" placeholder="Tổng giá bán (💰)" class="px-3 py-2 rounded-xl border border-violet-200 bg-white font-extrabold text-xs" />
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <span id="market-sell-hint" class="text-[11px] font-bold text-slate-600">Trong kho hiện có: 0</span>
+            <button onclick="postMarketListing()" class="btn-3d px-4 py-2 rounded-xl bg-violet-600 hover:bg-violet-700 text-white font-black text-xs shadow-[0_2px_0_#4338ca]">
+              📣 Đăng Bán Ngay
+            </button>
+          </div>
+        </div>
+        <div class="space-y-2">
+          <div class="font-black text-xs text-slate-700">🛒 Các sạp hàng đang mở bán:</div>
+          <div id="market-listings-container" class="space-y-2"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- POPUP TẶNG QUÀ BẠN BÈ                                     -->
+  <!-- ========================================================= -->
+  <div id="gift-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl border-2 border-pink-200 space-y-4">
+      <div class="flex items-center justify-between pb-2 border-b border-slate-100">
+        <h3 class="text-lg font-black text-pink-950">🎁 Gửi Quà Tặng Bạn Bè</h3>
+        <button onclick="closeModal('gift-modal')" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 font-black">✕</button>
+      </div>
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-extrabold text-slate-600 mb-1">Mã ID Người Nhận (6 chữ số)</label>
+          <input id="gift-target-id" type="text" maxlength="6" placeholder="Nhập ID 6 số..." class="w-full px-3.5 py-2.5 rounded-xl border-2 border-pink-200 font-black text-sm outline-none focus:border-pink-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-extrabold text-slate-600 mb-1">Chọn Vật Phẩm Muốn Tặng</label>
+          <select id="gift-item-select" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-pink-200 font-extrabold text-xs bg-white"></select>
+        </div>
+        <div>
+          <label class="block text-xs font-extrabold text-slate-600 mb-1">Số Lượng Gửi Tặng</label>
+          <input id="gift-amount" type="number" min="1" value="1" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-pink-200 font-black text-sm outline-none focus:border-pink-500" />
+        </div>
+        <button onclick="sendGiftToFriend()" class="btn-3d w-full py-3 rounded-2xl bg-gradient-to-r from-pink-500 to-rose-500 text-white font-black text-sm shadow-[0_3px_0_#be123c]">
+          🎀 Xác Nhận Gửi Quà
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- POPUP ĐỔI TÊN TÀI KHOẢN                                   -->
+  <!-- ========================================================= -->
+  <div id="settings-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl border-2 border-slate-200 space-y-4">
+      <div class="flex items-center justify-between pb-2 border-b border-slate-100">
+        <h3 class="text-lg font-black text-slate-900">⚙️ Cài Đặt & Đổi Tên Tài Khoản</h3>
+        <button onclick="closeModal('settings-modal')" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 font-black">✕</button>
+      </div>
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-extrabold text-slate-600 mb-1">Tên Hiển Thị Mới</label>
+          <input id="settings-new-name" type="text" maxlength="18" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-slate-300 font-black text-sm outline-none focus:border-sky-500" />
+        </div>
+        <button onclick="saveNewAccountName()" class="btn-3d w-full py-3 rounded-2xl bg-sky-600 hover:bg-sky-700 text-white font-black text-sm shadow-[0_3px_0_#0369a1]">
+          💾 Lưu Tên Mới
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- POPUP BẢNG CHÀO MỪNG, THÔNG BÁO UPDATE & MẬT KHẨU CẤP 2   -->
+  <!-- ========================================================= -->
+  <div id="welcome-modal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-5 sm:p-6 shadow-2xl border-2 border-sky-200 space-y-4">
+      <div class="text-center">
+        <div class="text-4xl mb-1">🌤️🏡✨</div>
+        <h3 id="welcome-modal-title" class="text-lg sm:text-xl font-black text-sky-950">Chào Mừng Trở Lại!</h3>
+      </div>
+
+      <div class="p-3.5 rounded-2xl bg-sky-50 border border-sky-200 space-y-1">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-black text-sky-900">📢 Thông Báo Cập Nhật Hệ Thống</span>
+          <span id="welcome-update-time" class="text-[10px] font-bold text-slate-400">Mới nhất</span>
+        </div>
+        <p id="welcome-update-body" class="text-xs font-bold text-slate-700 leading-relaxed">
+          Chào mừng bạn đến với Khu Vườn Trên Mây! Hãy trồng cây, ghé thăm tưới hộ bạn bè và giao thương tại Chợ Nông Sản nhé.
+        </p>
+      </div>
+
+      <!-- Khu vực Mật khẩu cấp 2 chống hack đồ -->
+      <div class="p-3.5 rounded-2xl bg-amber-50/80 border border-amber-200 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-black text-amber-950">🛡️ Bảo Mật Mật Khẩu Cấp 2</span>
+          <span id="sec2-status-badge" class="text-[10px] font-black px-2 py-0.5 rounded-full bg-rose-100 text-rose-700">Chưa thiết lập</span>
+        </div>
+        <p id="sec2-desc" class="text-[11px] font-bold text-slate-600">Đặt mật khẩu cấp 2 để bảo vệ tài khoản và các thao tác tặng quà, rao bán chợ, cất chậu.</p>
+
+        <div id="sec2-verify-box" class="flex gap-2">
+          <input id="sec2-pass-input" type="password" placeholder="Nhập mật khẩu cấp 2..." class="w-full px-3 py-2 rounded-xl border border-amber-300 bg-white font-black text-xs outline-none" />
+          <button id="sec2-action-btn" onclick="handleWelcomeSec2Action()" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-black text-xs shrink-0">
+            🔐 Xác Nhận
+          </button>
+        </div>
+
+        <div id="sec2-change-box" class="hidden space-y-2 pt-1 border-t border-amber-200/70">
+          <div class="text-[11px] font-black text-amber-900">Đổi sang mật khẩu cấp 2 mới:</div>
+          <div class="grid grid-cols-2 gap-2">
+            <input id="sec2-old-input" type="password" placeholder="MK cấp 2 cũ..." class="px-3 py-2 rounded-xl border border-amber-300 bg-white font-black text-xs outline-none" />
+            <input id="sec2-new-input" type="password" placeholder="MK cấp 2 mới..." class="px-3 py-2 rounded-xl border border-amber-300 bg-white font-black text-xs outline-none" />
+          </div>
+          <button onclick="handleChangeSec2Password()" class="w-full py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-black text-xs">
+            🔄 Cập Nhật Mật Khẩu Cấp 2 Mới
+          </button>
+        </div>
+      </div>
+
+      <div class="space-y-2">
+        <button id="welcome-enter-btn" onclick="closeWelcomeModalSafely()" class="btn-3d w-full py-3 rounded-2xl bg-sky-500 hover:bg-sky-600 text-white font-black text-sm shadow-[0_4px_0_#0369a1]">
+          🌱 Bắt Đầu Chăm Vườn
+        </button>
+        <button id="welcome-logout-btn" onclick="closeModal('welcome-modal'); logoutAccount();" class="hidden w-full py-2 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-700 font-black text-xs">
+          🚪 Thoát / Đổi Tài Khoản Khác
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- POPUP HỆ THỐNG QUẢN TRỊ ADMIN (MẬT KHẨU: 1998)            -->
+  <!-- ========================================================= -->
+  <div id="admin-modal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-3xl max-w-3xl w-full p-5 sm:p-6 shadow-2xl border-2 border-amber-300 max-h-[90vh] flex flex-col">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+        <div>
+          <h3 class="text-lg font-black text-amber-950">👑 Hệ Thống Quản Trị Admin</h3>
+          <p class="text-xs font-bold text-slate-500">Tùy chỉnh dữ liệu tài khoản, giá vật phẩm, thêm cây/chậu mới & phát thông báo</p>
+        </div>
+        <button onclick="closeModal('admin-modal')" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 font-black">✕</button>
+      </div>
+
+      <!-- Màn khóa nhập mật khẩu Admin -->
+      <div id="admin-lock-view" class="py-8 text-center space-y-4">
+        <div class="text-4xl">🔐</div>
+        <div class="font-black text-sm text-slate-800">Trạng thái: <span class="text-rose-600">Không hoạt động</span> — Nhập mật khẩu quản trị</div>
+        <div class="max-w-xs mx-auto flex gap-2">
+          <input id="admin-pass-input" type="password" autocomplete="new-password" onkeydown="if(event.key==='Enter') unlockAdminPanel()" placeholder="Nhập mật khẩu..."
+            class="w-full px-4 py-2.5 rounded-xl border-2 border-amber-300 text-center font-black text-sm outline-none" />
+          <button onclick="unlockAdminPanel()" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-black text-sm">Mở</button>
+        </div>
+      </div>
+
+      <!-- Bảng điều khiển Admin -->
+      <div id="admin-panel-view" class="hidden overflow-y-auto py-3 space-y-4 text-xs">
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 p-3 rounded-2xl bg-amber-50 border border-amber-200">
+          <div>
+            <label class="font-extrabold text-slate-600">💰 Vàng hiện tại</label>
+            <input id="adm-gold" type="number" class="w-full mt-1 p-2 rounded-xl border bg-white font-black" />
+          </div>
+          <div>
+            <label class="font-extrabold text-slate-600">⭐ Cấp độ (1-100)</label>
+            <input id="adm-level" type="number" min="1" max="100" class="w-full mt-1 p-2 rounded-xl border bg-white font-black" />
+          </div>
+          <div>
+            <label class="font-extrabold text-slate-600">✨ Kinh nghiệm (XP)</label>
+            <input id="adm-xp" type="number" min="0" class="w-full mt-1 p-2 rounded-xl border bg-white font-black" />
+          </div>
+          <div>
+            <label class="font-extrabold text-slate-600">🧪 Số phân bón</label>
+            <input id="adm-fert" type="number" min="0" class="w-full mt-1 p-2 rounded-xl border bg-white font-black" />
+          </div>
+          <div>
+            <label class="font-extrabold text-slate-600">🏷️ Giá bán phân bón</label>
+            <input id="adm-fert-price" type="number" min="1" class="w-full mt-1 p-2 rounded-xl border bg-white font-black" />
+          </div>
+          <div>
+            <label class="font-extrabold text-slate-600">⚡ Phí thu hoạch ngay</label>
+            <input id="adm-instant-cost" type="number" min="0" class="w-full mt-1 p-2 rounded-xl border bg-white font-black" />
+          </div>
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+          <button onclick="adminSaveGeneral()" class="btn-3d px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black">💾 Lưu Tất Cả Chỉnh Sửa</button>
+          <button onclick="adminInstantHarvestAll()" class="btn-3d px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-black">⚡ Thu Hoạch Luôn (Không Chờ)</button>
+          <button onclick="adminUnlockAllLayers()" class="btn-3d px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-black">☁️ Mở Toàn Bộ 15 Tầng</button>
+        </div>
+
+        <!-- Công cụ Reset Level 1 & Reset Toàn Bộ Tài Khoản -->
+        <div class="p-3 rounded-2xl bg-rose-50 border border-rose-200 space-y-2">
+          <div class="font-black text-rose-900">🔄 Reset Cấp Độ / Tài Khoản (Để trống ID = áp dụng cho chính bạn)</div>
+          <div class="flex flex-wrap gap-2">
+            <input id="adm-reset-id" type="text" maxlength="6" placeholder="ID 6 số (hoặc để trống)..." class="px-3 py-2 rounded-xl border bg-white font-black w-48" />
+            <button onclick="adminResetToLevel1()" class="px-3.5 py-2 rounded-xl bg-orange-500 hover:bg-orange-600 text-white font-black">🔄 Reset Về Lv.1</button>
+            <button onclick="adminResetFullAccount()" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-black">💥 Reset Toàn Bộ TK</button>
+          </div>
+        </div>
+
+        <!-- Cộng XP & Trừ tiền người chơi khác -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div class="p-3 rounded-2xl bg-indigo-50 border border-indigo-200 space-y-2">
+            <div class="font-black text-indigo-950">✨ Tăng Kinh Nghiệm (XP) Cho Người Chơi</div>
+            <div class="flex gap-1.5">
+              <input id="adm-addxp-id" type="text" maxlength="6" placeholder="ID 6 số..." class="w-28 p-2 rounded-xl border bg-white font-black" />
+              <input id="adm-addxp-amount" type="number" min="1" value="500" placeholder="Số XP..." class="w-28 p-2 rounded-xl border bg-white font-black" />
+              <button onclick="adminAddPlayerXp()" class="px-3 py-2 rounded-xl bg-indigo-600 text-white font-black">+ XP</button>
+            </div>
+          </div>
+          <div class="p-3 rounded-2xl bg-slate-100 border border-slate-200 space-y-2">
+            <div class="font-black text-slate-900">💸 Trừ Tiền Người Chơi (Theo ID)</div>
+            <div class="flex gap-1.5">
+              <input id="adm-deduct-id" type="text" maxlength="6" placeholder="ID 6 số..." class="w-28 p-2 rounded-xl border bg-white font-black" />
+              <input id="adm-deduct-amount" type="number" min="1" value="100" placeholder="Số vàng..." class="w-28 p-2 rounded-xl border bg-white font-black" />
+              <button onclick="adminDeductGold()" class="px-3 py-2 rounded-xl bg-rose-600 text-white font-black">- Vàng</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Phát thông báo cập nhật toàn server -->
+        <div class="p-3 rounded-2xl bg-sky-50 border border-sky-200 space-y-2">
+          <div class="font-black text-sky-950">📢 Phát Thông Báo Chào Mừng / Update Toàn Server</div>
+          <div class="flex gap-2">
+            <input id="adm-announcement-text" type="text" placeholder="Nhập nội dung thông báo cập nhật mới..." class="w-full p-2 rounded-xl border bg-white font-bold" />
+            <button onclick="adminPublishAnnouncement()" class="px-4 py-2 rounded-xl bg-sky-600 text-white font-black shrink-0">📣 Phát</button>
+          </div>
+        </div>
+
+        <!-- Thêm Cây Mới -->
+        <div class="p-3 rounded-2xl bg-emerald-50 border border-emerald-200 space-y-2">
+          <div class="font-black text-emerald-950">🌱 Thêm Giống Cây Mới (Đồng bộ toàn server)</div>
+          <div class="grid grid-cols-2 sm:grid-cols-6 gap-1.5">
+            <input id="new-crop-icon" type="text" value="🌺" placeholder="Icon" class="p-2 rounded-xl border bg-white font-black text-center" />
+            <input id="new-crop-name" type="text" placeholder="Tên cây..." class="p-2 rounded-xl border bg-white font-black" />
+            <input id="new-crop-lvl" type="number" min="1" max="100" value="1" placeholder="Cấp mở" class="p-2 rounded-xl border bg-white font-black" />
+            <input id="new-crop-seed" type="number" min="1" value="100" placeholder="Giá mua hạt" class="p-2 rounded-xl border bg-white font-black" />
+            <input id="new-crop-sell" type="number" min="1" value="250" placeholder="Giá bán" class="p-2 rounded-xl border bg-white font-black" />
+            <input id="new-crop-sec" type="number" min="2" value="30" placeholder="Giây lớn" class="p-2 rounded-xl border bg-white font-black" />
+          </div>
+          <button onclick="adminAddNewCrop()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black">➕ Thêm Cây Mới</button>
+        </div>
+
+        <!-- Thêm Chậu Mới -->
+        <div class="p-3 rounded-2xl bg-purple-50 border border-purple-200 space-y-2">
+          <div class="font-black text-purple-950">🪴 Thêm Loại Chậu Mới (Đồng bộ toàn server)</div>
+          <div class="grid grid-cols-2 sm:grid-cols-6 gap-1.5">
+            <input id="new-pot-icon" type="text" value="🏺" placeholder="Icon" class="p-2 rounded-xl border bg-white font-black text-center" />
+            <input id="new-pot-name" type="text" placeholder="Tên chậu..." class="p-2 rounded-xl border bg-white font-black" />
+            <input id="new-pot-lvl" type="number" min="1" max="100" value="1" placeholder="Cấp mở" class="p-2 rounded-xl border bg-white font-black" />
+            <input id="new-pot-price" type="number" min="1" value="500" placeholder="Giá mua" class="p-2 rounded-xl border bg-white font-black" />
+            <input id="new-pot-speed" type="number" min="0" max="90" value="20" placeholder="% Giảm giờ" class="p-2 rounded-xl border bg-white font-black" />
+            <input id="new-pot-yield" type="number" min="0" max="20" value="2" placeholder="+ Sản lượng" class="p-2 rounded-xl border bg-white font-black" />
+          </div>
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <label class="flex items-center gap-1.5 font-black text-rose-700 cursor-pointer">
+              <input id="new-pot-limited" type="checkbox" class="w-4 h-4 accent-rose-600" />
+              <span>⭐ Đánh dấu Chậu Đặc Biệt Phiên Bản Giới Hạn</span>
+            </label>
+            <button onclick="adminAddNewPot()" class="px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-black">➕ Thêm Chậu Mới</button>
+          </div>
+        </div>
+
+        <!-- Danh sách quản lý & xóa chậu -->
+        <div class="space-y-1.5">
+          <div class="font-black text-slate-800">🪴 Danh Sách Các Loại Chậu:</div>
+          <div id="admin-pots-table" class="grid grid-cols-1 sm:grid-cols-2 gap-1.5"></div>
+        </div>
+
+        <!-- Bảng chỉnh sửa giá hạt, giá bán, XP & thời gian từng cây -->
+        <div class="space-y-1.5">
+          <div class="font-black text-slate-800">🌾 Tùy Chỉnh Giá Hạt, Giá Bán, XP & Thời Gian Từng Cây:</div>
+          <div id="admin-crops-table" class="space-y-1.5"></div>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -1078,6 +1025,23 @@
       }
     };
 
+    window.cloudDeleteGlobalItem = async function (type, itemId) {
+      const user = await ensureFirebaseAuth();
+      if (!user || !itemId) return;
+      try {
+        const globalCatalogRef = doc(db, "sky_garden_global", "catalog");
+        if (type === "crop") {
+          globalCustomCrops[itemId] = null;
+          await setDoc(globalCatalogRef, { crops: { [itemId]: null }, updatedAt: Date.now() }, { merge: true });
+        } else if (type === "pot") {
+          globalCustomPots[itemId] = null;
+          await setDoc(globalCatalogRef, { pots: { [itemId]: null }, updatedAt: Date.now() }, { merge: true });
+        }
+      } catch (err) {
+        console.warn("Lỗi xóa vật phẩm toàn cục:", err);
+      }
+    };
+
     window.cloudPublishAnnouncement = async function (text) {
       const user = await ensureFirebaseAuth();
       if (!user) return false;
@@ -1318,7 +1282,6 @@
       }
       activeFriendData = null;
       if (!friendId) return;
-
       ensureFirebaseAuth().then((user) => {
         if (!user) return;
         const ref = doc(db, "sky_garden_players", String(friendId));
@@ -1340,7 +1303,7 @@
       });
     };
 
-    // Hành động giúp bạn bè: trồng hộ, tưới cây, bón phân hộ hoặc thu hoạch hộ
+    // Hành động giúp bạn bè: đặt chậu hộ, trồng hộ, tưới cây, bón phân hộ hoặc thu hoạch hộ
     window.cloudHelpFriendAction = async function (friendId, lIdx, sIdx, actionType, helperName, extraPayload = {}) {
       const user = await ensureFirebaseAuth();
       if (!user || !friendId) return false;
@@ -1350,10 +1313,36 @@
         if (!snap.exists()) return false;
         const data = snap.data();
         const layers = deserializeLayers(data.layers, window.build30CloudLayers());
-        const slot = layers[lIdx]?.slots?.[sIdx];
-        if (!slot || !slot.potId) return false;
+        const layer = layers[lIdx];
+        if (!layer || !layer.unlocked) return false;
+        if (!Array.isArray(layer.slots)) layer.slots = Array(5).fill(null);
 
         const now = Date.now();
+
+        // 0. Đặt chậu hộ vào ô trống
+        if (actionType === "placePot") {
+          if (layer.slots[sIdx] && layer.slots[sIdx].potId) return false;
+          const potObj = extraPayload.pot;
+          if (!potObj) return false;
+          layer.slots[sIdx] = { potId: potObj.id, plant: null };
+
+          const logs = Array.isArray(data.logs) ? data.logs : [];
+          logs.unshift(`[${new Date().toLocaleTimeString("vi-VN").slice(0, 5)}] 🪴 ${helperName} đã tặng & đặt hộ ${potObj.icon} ${potObj.name} tại tầng ${lIdx + 1}!`);
+
+          await setDoc(
+            ref,
+            {
+              layers: serializeLayers(layers),
+              logs: logs.slice(0, 15),
+              updatedAt: now
+            },
+            { merge: true }
+          );
+          return { potName: potObj.name };
+        }
+
+        const slot = layer.slots[sIdx];
+        if (!slot || !slot.potId) return false;
 
         // 1. Trồng cây hộ vào chậu trống
         if (actionType === "plant") {
@@ -2212,6 +2201,355 @@
       return Math.min(1, elapsed / plant.durationSec);
     }
 
+    function applyToolToSlot(tool, lIdx, sIdx, silent = false) {
+      if (!state) return false;
+      const layer = state.layers[lIdx];
+      if (!layer || !layer.unlocked) {
+        if (!silent) showToast(`🔒 Tầng này tự mở khi đạt Cấp ${layer?.reqLevel || 1}!`);
+        return false;
+      }
+      if (!Array.isArray(layer.slots)) layer.slots = Array(SLOTS_PER_LAYER).fill(null);
+      const slot = layer.slots[sIdx];
+      const now = Date.now();
+
+      if (tool === "pot") {
+        if (slot && slot.potId) {
+          if (!silent) showToast("🪴 Ô này đã có chậu rồi!");
+          return false;
+        }
+        const pot = POT_TYPES.find(p => p.id === state.selectedPot) || POT_TYPES[0];
+        if (!pot) return false;
+        if (state.level < pot.reqLevel) {
+          if (!silent) showToast(`🔒 Cần đạt Cấp ${pot.reqLevel} để dùng ${pot.name}!`);
+          return false;
+        }
+        if ((state.potInventory[pot.id] || 0) <= 0) {
+          if (!silent) showToast(`⚠️ Bạn đã hết ${pot.name} trong túi! Hãy bấm "+ Mua" để mua thêm.`);
+          return false;
+        }
+        state.potInventory[pot.id] -= 1;
+        layer.slots[sIdx] = { potId: pot.id, plant: null };
+        if (!silent) {
+          addLog(`🪴 Đặt ${pot.name} tại ${layer.name} (Ô #${sIdx + 1})`);
+          saveGame();
+          renderAll();
+          showToast(`🪴 Đã đặt ${pot.name}!`);
+        }
+        return true;
+      }
+
+      if (tool === "seed") {
+        if (!slot || !slot.potId) {
+          if (!silent) showToast("🪴 Hãy đặt chậu trước khi gieo hạt!");
+          return false;
+        }
+        if (slot.plant) {
+          if (!silent) showToast("🌱 Chậu này đang có cây rồi!");
+          return false;
+        }
+        const crop = state.crops[state.selectedSeed] || Object.values(state.crops)[0];
+        if (!crop) return false;
+        if (state.level < crop.reqLevel) {
+          if (!silent) showToast(`🔒 Cần đạt Cấp ${crop.reqLevel} để gieo ${crop.name}!`);
+          return false;
+        }
+        if (state.gold < crop.seedCost) {
+          if (!silent) showToast(`⚠️ Không đủ vàng (cần ${crop.seedCost.toLocaleString()}💰)!`);
+          return false;
+        }
+        const potMeta = POT_TYPES.find(p => p.id === slot.potId) || POT_TYPES[0];
+        const finalDuration = Math.max(2, crop.growSec * (1 - (potMeta.speedBonus || 0)));
+
+        state.gold -= crop.seedCost;
+        slot.plant = {
+          cropId: crop.id,
+          plantedAt: now,
+          durationSec: finalDuration,
+          watered: Boolean(weatherState.isRain)
+        };
+        if (!silent) {
+          addLog(`🌱 Gieo ${crop.name} (-${crop.seedCost.toLocaleString()}💰)`);
+          saveGame();
+          renderAll();
+          showToast(`🌱 Đã gieo ${crop.icon} ${crop.name}!`);
+        }
+        return true;
+      }
+
+      if (tool === "water") {
+        if (!slot || !slot.plant) {
+          if (!silent) showToast("💧 Chọn chậu đang trồng cây để tưới nước!");
+          return false;
+        }
+        if (getPlantProgress(slot.plant, now) >= 1) {
+          if (!silent) showToast("✨ Cây đã chín rồi, chạm để thu hoạch!");
+          return false;
+        }
+        const elapsed = (now - slot.plant.plantedAt) / 1000;
+        const rem = Math.max(1, slot.plant.durationSec - elapsed);
+        slot.plant.durationSec = elapsed + rem * 0.85;
+        slot.plant.watered = true;
+        if (!silent) {
+          addLog(`💧 Tưới nước giảm 15% thời gian sinh trưởng`);
+          saveGame();
+          renderAll();
+          showToast("💧 Đã tưới nước (-15% thời gian)!");
+        }
+        return true;
+      }
+
+      if (tool === "fert") {
+        if (!slot || !slot.plant) {
+          if (!silent) showToast("🧪 Chọn chậu đang trồng cây để bón phân!");
+          return false;
+        }
+        if (getPlantProgress(slot.plant, now) >= 1) {
+          if (!silent) showToast("✨ Cây đã chín rồi!");
+          return false;
+        }
+        if (state.fert <= 0) {
+          if (!silent) showToast("⚠️ Bạn đã hết phân bón trong túi!");
+          return false;
+        }
+        state.fert -= 1;
+        const elapsed = (now - slot.plant.plantedAt) / 1000;
+        const rem = Math.max(1, slot.plant.durationSec - elapsed);
+        slot.plant.durationSec = elapsed + rem * 0.60;
+        if (!silent) {
+          addLog(`🧪 Bón phân giảm 40% thời gian sinh trưởng`);
+          saveGame();
+          renderAll();
+          showToast("🧪 Đã bón phân (-40% thời gian)!");
+        }
+        return true;
+      }
+
+      if (tool === "instant") {
+        if (!slot || !slot.plant) {
+          if (!silent) showToast("⚡ Chọn chậu đang trồng cây để thu hoạch ngay!");
+          return false;
+        }
+        const cost = state.config.instantHarvestCost ?? 100;
+        if (state.gold < cost) {
+          if (!silent) showToast(`⚠️ Cần ${cost.toLocaleString()}💰 để thu hoạch ngay!`);
+          return false;
+        }
+        state.gold -= cost;
+        slot.plant.plantedAt = now - slot.plant.durationSec * 1000;
+        harvestPlant(lIdx, sIdx, silent);
+        if (!silent) {
+          addLog(`⚡ Dùng ${cost.toLocaleString()}💰 thu hoạch tức thì`);
+          saveGame();
+          renderAll();
+        }
+        return true;
+      }
+
+      if (tool === "store") {
+        if (!verifySecondaryPasswordGuard("cất chậu về túi")) return false;
+        if (!slot || !slot.potId) {
+          if (!silent) showToast("📦 Ô này không có chậu để cất!");
+          return false;
+        }
+        if (slot.plant && getPlantProgress(slot.plant, now) < 1) {
+          if (!silent) showToast("⚠️ Cây chưa chín, không thể cất chậu!");
+          return false;
+        }
+        if (slot.plant && getPlantProgress(slot.plant, now) >= 1) {
+          harvestPlant(lIdx, sIdx, true);
+        }
+        const potId = slot.potId;
+        const potMeta = POT_TYPES.find(p => p.id === potId) || POT_TYPES[0];
+        state.potInventory[potId] = (state.potInventory[potId] || 0) + 1;
+        layer.slots[sIdx] = null;
+        if (!silent) {
+          addLog(`📦 Cất ${potMeta.name} về túi đồ`);
+          saveGame();
+          renderAll();
+          showToast(`📦 Đã cất ${potMeta.name} vào túi!`);
+        }
+        return true;
+      }
+
+      return false;
+    }
+
+    function harvestPlant(lIdx, sIdx, silent = false) {
+      if (!state) return false;
+      const layer = state.layers[lIdx];
+      const slot = layer?.slots?.[sIdx];
+      if (!slot || !slot.plant) return false;
+      if (getPlantProgress(slot.plant) < 1) return false;
+
+      const crop = state.crops[slot.plant.cropId] || Object.values(state.crops)[0];
+      const potMeta = POT_TYPES.find(p => p.id === slot.potId) || POT_TYPES[0];
+      const yieldCount = 1 + (potMeta.yieldBonus || 0);
+      const gainedXp = (crop.xp || 10) * yieldCount;
+
+      state.storage[crop.id] = (state.storage[crop.id] || 0) + yieldCount;
+      state.xp += gainedXp;
+      slot.plant = null;
+      checkLevelUp();
+
+      if (!silent) {
+        addLog(`🌾 Thu hoạch +${yieldCount} ${crop.name} (+${gainedXp} XP)`);
+        saveGame();
+        renderAll();
+        showToast(`🌾 Thu hoạch +${yieldCount} ${crop.icon} ${crop.name} (+${gainedXp} XP)!`);
+      }
+      return true;
+    }
+
+    function harvestAllGarden() {
+      if (!state) return;
+      let harvestedCount = 0;
+      state.layers.forEach((layer, lIdx) => {
+        if (!layer.unlocked || !Array.isArray(layer.slots)) return;
+        layer.slots.forEach((slot, sIdx) => {
+          if (slot && slot.plant && getPlantProgress(slot.plant) >= 1) {
+            if (harvestPlant(lIdx, sIdx, true)) harvestedCount++;
+          }
+        });
+      });
+      if (harvestedCount === 0) return showToast("🌾 Chưa có cây nào chín để thu hoạch!");
+      addLog(`🌾 Thu hoạch nhanh toàn vườn (${harvestedCount} chậu)`);
+      saveGame();
+      renderAll();
+      showToast(`🌾 Đã thu hoạch tất cả ${harvestedCount} cây chín vào kho!`);
+    }
+
+    function plantAllGarden() {
+      if (!state) return;
+      const crop = state.crops[state.selectedSeed] || Object.values(state.crops)[0];
+      if (!crop) return;
+      if (state.level < crop.reqLevel) {
+        return showToast(`🔒 Cần đạt Cấp ${crop.reqLevel} để gieo ${crop.name}!`);
+      }
+
+      let plantedCount = 0;
+      state.layers.forEach((layer, lIdx) => {
+        if (!layer.unlocked || !Array.isArray(layer.slots)) return;
+        layer.slots.forEach((slot, sIdx) => {
+          if (slot && slot.potId && !slot.plant && state.gold >= crop.seedCost) {
+            if (applyToolToSlot("seed", lIdx, sIdx, true)) plantedCount++;
+          }
+        });
+      });
+
+      if (plantedCount === 0) {
+        return showToast("⚠️ Không còn chậu trống hoặc không đủ vàng mua hạt!");
+      }
+      addLog(`🌱 Trồng nhanh ${plantedCount} chậu ${crop.name}`);
+      saveGame();
+      renderAll();
+      showToast(`🌱 Đã gieo ${crop.icon} ${crop.name} vào ${plantedCount} chậu trống!`);
+    }
+
+    function careAllGarden() {
+      if (!state) return;
+      const now = Date.now();
+      let wateredCount = 0;
+      let fertCount = 0;
+
+      state.layers.forEach((layer) => {
+        if (!layer.unlocked || !Array.isArray(layer.slots)) return;
+        layer.slots.forEach((slot) => {
+          if (slot && slot.plant && getPlantProgress(slot.plant, now) < 1) {
+            const elapsed = (now - slot.plant.plantedAt) / 1000;
+            if (!slot.plant.watered) {
+              const remW = Math.max(1, slot.plant.durationSec - elapsed);
+              slot.plant.durationSec = elapsed + remW * 0.85;
+              slot.plant.watered = true;
+              wateredCount++;
+            }
+            if (state.fert > 0 && getPlantProgress(slot.plant, now) < 1) {
+              state.fert -= 1;
+              const remF = Math.max(1, slot.plant.durationSec - elapsed);
+              slot.plant.durationSec = elapsed + remF * 0.60;
+              fertCount++;
+            }
+          }
+        });
+      });
+
+      if (wateredCount === 0 && fertCount === 0) {
+        return showToast("💧 Không có cây nào đang lớn cần chăm sóc!");
+      }
+      addLog(`💧🧪 Chăm sóc toàn vườn: Tưới ${wateredCount} cây, Bón phân ${fertCount} cây`);
+      saveGame();
+      renderAll();
+      showToast(`💧🧪 Đã tưới ${wateredCount} cây & bón phân ${fertCount} cây!`);
+    }
+
+    // Kéo thả chậu giữa các ô
+    let draggedSlotPos = null;
+    function onSlotDragStart(ev, lIdx, sIdx) {
+      if (activeGarden !== "me") return;
+      draggedSlotPos = { lIdx, sIdx };
+      if (ev.dataTransfer) ev.dataTransfer.effectAllowed = "move";
+    }
+
+    function onSlotDragOver(ev) {
+      if (activeGarden !== "me") return;
+      ev.preventDefault();
+      ev.currentTarget.classList.add("slot-drag-over");
+    }
+
+    function onSlotDragLeave(ev) {
+      ev.currentTarget.classList.remove("slot-drag-over");
+    }
+
+    function onSlotDrop(ev, targetLIdx, targetSIdx) {
+      ev.preventDefault();
+      ev.currentTarget.classList.remove("slot-drag-over");
+      if (activeGarden !== "me" || !draggedSlotPos) return;
+
+      const { lIdx: srcLIdx, sIdx: srcSIdx } = draggedSlotPos;
+      draggedSlotPos = null;
+      if (srcLIdx === targetLIdx && srcSIdx === targetSIdx) return;
+
+      const srcLayer = state.layers[srcLIdx];
+      const dstLayer = state.layers[targetLIdx];
+      if (!srcLayer?.unlocked || !dstLayer?.unlocked) {
+        return showToast("🔒 Chỉ có thể di chuyển chậu giữa các tầng mây đã mở!");
+      }
+
+      const temp = dstLayer.slots[targetSIdx];
+      dstLayer.slots[targetSIdx] = srcLayer.slots[srcSIdx];
+      srcLayer.slots[srcSIdx] = temp;
+
+      addLog(`🔄 Di chuyển chậu từ Tầng ${srcLIdx + 1} sang Tầng ${targetLIdx + 1}`);
+      saveGame();
+      renderAll();
+      showToast("🪴 Đã sắp xếp lại vị trí chậu!");
+    }
+
+    function setFriendHelpMode(mode) {
+      friendHelpMode = mode;
+      const autoBtn = document.getElementById("fmode-auto");
+      const fertBtn = document.getElementById("fmode-fert");
+      if (autoBtn && fertBtn) {
+        autoBtn.className = mode === "auto"
+          ? "px-2.5 py-1 rounded-lg font-extrabold bg-white text-indigo-900 shadow-sm"
+          : "px-2.5 py-1 rounded-lg font-extrabold bg-indigo-900/50 text-white hover:bg-indigo-900/80";
+        fertBtn.className = mode === "fert"
+          ? "px-2.5 py-1 rounded-lg font-extrabold bg-amber-400 text-amber-950 shadow-sm"
+          : "px-2.5 py-1 rounded-lg font-extrabold bg-indigo-900/50 text-white hover:bg-indigo-900/80";
+      }
+    }
+
+    function renderFriendPotSelector() {
+      const sel = document.getElementById("friend-pot-select");
+      if (!sel || !state) return;
+      sel.innerHTML = POT_TYPES
+        .filter(p => state.level >= p.reqLevel)
+        .map(p => {
+          const owned = state.potInventory[p.id] || 0;
+          return `<option value="${p.id}" ${state.selectedPot === p.id ? "selected" : ""}>${p.icon} ${p.name} (Có: ${owned})</option>`;
+        })
+        .join("");
+    }
+
     function handleSlotClick(lIdx, sIdx) {
       if (activeGarden !== "me") {
         return handleFriendSlotClick(lIdx, sIdx);
@@ -2369,9 +2707,16 @@
         renderAll();
       } else {
         setFriendHelpMode("auto");
+        renderFriendPotSelector();
         renderFriendSeedSelector();
-        document.getElementById("friend-banner-title").textContent = `Đang thăm khu vườn của ID #${targetId}`;
-        document.getElementById("friend-banner-stats").textContent = "⭐ Đang tải thông tin chủ vườn...";
+        const dirEntry = (window.getOnlineDirectory ? window.getOnlineDirectory() : []).find(u => u.userId === targetId);
+        document.getElementById("friend-banner-title").textContent = dirEntry
+          ? `Đang thăm vườn của ${dirEntry.userName} (ID: ${targetId})`
+          : `Đang thăm khu vườn của ID #${targetId}`;
+        document.getElementById("friend-banner-stats").textContent = dirEntry
+          ? `⭐ Cấp độ: Lv.${(dirEntry.level || 1).toLocaleString()} • 💰 Tiền hiện có: ${(dirEntry.gold || 0).toLocaleString()} vàng`
+          : "⭐ Đang tải thông tin chủ vườn...";
+
         if (window.cloudSubscribeFriend) {
           window.cloudSubscribeFriend(targetId, (fData) => {
             if (!fData) {
@@ -2397,11 +2742,31 @@
 
     async function handleFriendSlotClick(lIdx, sIdx) {
       const fData = window.getActiveFriendData ? window.getActiveFriendData() : null;
-      if (!fData) return;
+      if (!fData) return showToast("⏳ Đang tải dữ liệu vườn bạn bè, vui lòng thử lại sau giây lát!");
       const layer = fData.layers[lIdx];
-      if (!layer || !layer.unlocked) return;
-      const slot = layer.slots[sIdx];
-      if (!slot || !slot.potId) return showToast("☁️ Ô mây này chưa đặt chậu.");
+      if (!layer || !layer.unlocked) return showToast(`🔒 Tầng này của bạn bè chưa mở khóa (cần Lv.${layer?.reqLevel || 1})!`);
+      const slot = Array.isArray(layer.slots) ? layer.slots[sIdx] : null;
+
+      // 0. Nếu ô mây trống chưa có chậu -> Đặt chậu hộ từ túi của bạn
+      if (!slot || !slot.potId) {
+        const pot = POT_TYPES.find(p => p.id === state.selectedPot) || POT_TYPES[0];
+        if (!pot) return;
+        if ((state.potInventory[pot.id] || 0) <= 0) {
+          return showToast(`⚠️ Bạn đã hết ${pot.name} trong túi để đặt hộ bạn bè!`);
+        }
+        const ok = await window.cloudHelpFriendAction(activeGarden, lIdx, sIdx, "placePot", state.userName, { pot });
+        if (ok && typeof ok === "object") {
+          state.potInventory[pot.id] -= 1;
+          state.xp += 15;
+          checkLevelUp();
+          addLog(`🪴 Tặng & đặt hộ ${pot.name} tại vườn #${activeGarden} (+15 XP)`);
+          saveGame();
+          renderTopBar();
+          renderFriendPotSelector();
+          showToast(`🪴 Đã đặt hộ ${pot.icon} ${pot.name} cho bạn bè (+15 XP)!`);
+        }
+        return;
+      }
 
       // 1. Nếu chậu trống -> Trồng cây hộ bạn bè (nhận 50% XP)
       if (!slot.plant) {
@@ -3154,16 +3519,72 @@
           if (state.crops[cid] && !isNaN(v)) state.crops[cid].growSec = Math.max(2, v);
         });
 
-        checkLevelUp();
         syncLayersWithCurrentLevel();
-        addLog("👑 [Admin] Đã lưu cập nhật thông số & giá cây");
+        addLog("👑 [Admin] Đã lưu cập nhật thông số hệ thống");
         saveGame();
         renderAll();
         populateAdminPanel();
-        showToast("💾 Đã lưu toàn bộ chỉnh sửa Admin!");
-      } catch (err) {
-        console.error("Lỗi lưu Admin:", err);
+        showToast("✅ Đã lưu toàn bộ chỉnh sửa Admin!");
+      } catch (e) {
+        console.error("Lỗi lưu Admin:", e);
         showToast("⚠️ Có lỗi khi lưu dữ liệu Admin!");
+      }
+    }
+
+    async function adminDeductGold() {
+      const targetId = (document.getElementById("adm-deduct-id")?.value || "").trim();
+      const amount = parseInt(document.getElementById("adm-deduct-amount")?.value, 10);
+      if (!/^\d{6}$/.test(targetId)) {
+        return showToast("⚠️ Nhập đúng mã ID 6 chữ số của người chơi!");
+      }
+      if (isNaN(amount) || amount <= 0) {
+        return showToast("⚠️ Nhập số vàng cần trừ lớn hơn 0!");
+      }
+
+      if (targetId === currentUserId) {
+        state.gold = Math.max(0, state.gold - amount);
+        addLog(`💸 [Admin] Trừ ${amount.toLocaleString()}💰 khỏi tài khoản`);
+        saveGame();
+        renderAll();
+        populateAdminPanel();
+        return showToast(`💸 Đã trừ ${amount.toLocaleString()}💰!`);
+      }
+
+      const ok = window.cloudDeductPlayerGold ? await window.cloudDeductPlayerGold(targetId, amount) : false;
+      if (ok) {
+        addLog(`💸 [Admin] Đã trừ ${amount.toLocaleString()}💰 của ID #${targetId}`);
+        showToast(`💸 Đã trừ ${amount.toLocaleString()}💰 của ID #${targetId}!`);
+      } else {
+        showToast("⚠️ Không tìm thấy người chơi này trên hệ thống!");
+      }
+    }
+
+    async function adminAddPlayerXp() {
+      const targetId = (document.getElementById("adm-addxp-id")?.value || "").trim();
+      const addXp = parseInt(document.getElementById("adm-addxp-amount")?.value, 10);
+      if (!/^\d{6}$/.test(targetId)) {
+        return showToast("⚠️ Nhập đúng mã ID 6 chữ số của người chơi!");
+      }
+      if (isNaN(addXp) || addXp <= 0) {
+        return showToast("⚠️ Nhập số XP hợp lệ lớn hơn 0!");
+      }
+
+      if (targetId === currentUserId) {
+        state.xp += addXp;
+        checkLevelUp();
+        addLog(`✨ [Admin] Cộng +${addXp.toLocaleString()} XP cho bản thân`);
+        saveGame();
+        renderAll();
+        populateAdminPanel();
+        return showToast(`✨ Đã cộng +${addXp.toLocaleString()} XP!`);
+      }
+
+      const ok = window.cloudAddPlayerXp ? await window.cloudAddPlayerXp(targetId, addXp) : false;
+      if (ok) {
+        addLog(`✨ [Admin] Đã cộng +${addXp.toLocaleString()} XP cho ID #${targetId}`);
+        showToast(`✨ Đã cộng +${addXp.toLocaleString()} XP cho ID #${targetId}!`);
+      } else {
+        showToast("⚠️ Không tìm thấy người chơi này trên hệ thống!");
       }
     }
 
@@ -3507,7 +3928,7 @@
                       ondragover="onSlotDragOver(event)" ondragleave="onSlotDragLeave(event)" ondrop="onSlotDrop(event, ${lIdx}, ${sIdx})"
                       class="h-24 sm:h-32 rounded-2xl border-2 border-dashed border-sky-300 bg-sky-50/70 hover:bg-sky-100/80 flex flex-col items-center justify-center p-1 text-center cursor-pointer transition">
                       <span class="text-lg sm:text-2xl opacity-70">➕</span>
-                      <span class="text-[9px] sm:text-[11px] font-extrabold text-sky-700 mt-1">Ô trống</span>
+                      <span class="text-[9px] sm:text-[11px] font-extrabold text-sky-700 mt-1">${isMe ? "Ô trống" : "🪴 Đặt chậu hộ"}</span>
                     </div>
                   `;
                 }
