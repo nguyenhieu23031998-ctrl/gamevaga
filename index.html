@@ -3,70 +3,292 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Khu Vườn Trên Mây - Sky Garden</title>
+  <title>Khu Vườn Trên Mây 2.5D - Sky Garden</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;600;700;800;900&display=swap" rel="stylesheet">
   <style>
-    * { box-sizing: border-box; font-family: 'Nunito', sans-serif; -webkit-tap-highlight-color: transparent; }
+    :root {
+      --sky-top: #0284c7;
+      --sky-mid: #38bdf8;
+      --sky-low: #bae6fd;
+      --sky-mist: #f0f9ff;
+      --glass-bg: rgba(255, 255, 255, 0.84);
+      --glass-border: rgba(255, 255, 255, 0.92);
+      --depth-shadow: 0 18px 38px -12px rgba(14, 116, 144, 0.25), 0 6px 0 rgba(186, 230, 253, 0.85);
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
     body {
       margin: 0;
       min-height: 100vh;
       overflow-x: hidden;
-      background: linear-gradient(180deg, #0ea5e9 0%, #38bdf8 40%, #bae6fd 80%, #f0f9ff 100%);
+      background:
+        radial-gradient(circle at 85% 10%, rgba(254, 240, 138, 0.55) 0%, transparent 38%),
+        linear-gradient(180deg, var(--sky-top) 0%, var(--sky-mid) 36%, var(--sky-low) 76%, var(--sky-mist) 100%);
       transition: background 1.2s ease;
     }
-    body.weather-night { background: linear-gradient(180deg, #090d16 0%, #1e1b4b 55%, #312e81 100%); }
-    body.weather-rain { background: linear-gradient(180deg, #334155 0%, #475569 55%, #94a3b8 100%); }
-    body.weather-cloudy { background: linear-gradient(180deg, #64748b 0%, #94a3b8 60%, #e2e8f0 100%); }
 
-    /* Hiệu ứng mặt trời & mây trôi */
-    .sun-orb {
-      position: fixed; top: -40px; right: -30px; width: 170px; height: 170px; border-radius: 9999px;
-      background: radial-gradient(circle, #fef08a 0%, #facc15 45%, rgba(250,204,21,0) 75%);
-      pointer-events: none; z-index: 0; animation: sunPulse 6s ease-in-out infinite;
+    body.weather-night {
+      --sky-top: #060b19;
+      --sky-mid: #172554;
+      --sky-low: #1e1b4b;
+      --sky-mist: #312e81;
+      --glass-bg: rgba(248, 250, 252, 0.9);
     }
-    @keyframes sunPulse { 0%,100% { transform: scale(1); opacity: .95; } 50% { transform: scale(1.08); opacity: 1; } }
+
+    body.weather-rain {
+      --sky-top: #1e293b;
+      --sky-mid: #475569;
+      --sky-low: #94a3b8;
+      --sky-mist: #cbd5e1;
+    }
+
+    body.weather-cloudy {
+      --sky-top: #475569;
+      --sky-mid: #7dd3fc;
+      --sky-low: #cbd5e1;
+      --sky-mist: #f1f5f9;
+    }
+
+    /* Cảnh quan bầu trời 2.5D nhiều lớp chiều sâu */
+    .sky-backdrop {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+      perspective: 1000px;
+    }
+
+    .sun-orb {
+      position: fixed;
+      top: -45px;
+      right: -35px;
+      width: 210px;
+      height: 210px;
+      border-radius: 9999px;
+      background: radial-gradient(circle, #fef9c3 0%, #fde047 38%, rgba(250, 204, 21, 0.25) 62%, transparent 76%);
+      box-shadow: 0 0 80px rgba(253, 224, 71, 0.65);
+      pointer-events: none;
+      z-index: 0;
+      animation: sunPulse 7s ease-in-out infinite;
+    }
+
+    @keyframes sunPulse {
+      0%, 100% { transform: scale(1); opacity: 0.95; }
+      50% { transform: scale(1.08); opacity: 1; }
+    }
+
+    .distant-island {
+      position: fixed;
+      border-radius: 9999px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.5) 0%, rgba(186,230,253,0.18) 100%);
+      filter: blur(2px);
+      pointer-events: none;
+      z-index: 0;
+      animation: islandHover 8s ease-in-out infinite;
+    }
+
+    @keyframes islandHover {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-10px); }
+    }
 
     .bg-cloud {
-      position: fixed; background: rgba(255,255,255,0.65); border-radius: 9999px;
-      filter: blur(1px); pointer-events: none; z-index: 0; animation: floatCloud linear infinite;
+      position: fixed;
+      background: linear-gradient(180deg, rgba(255,255,255,0.88) 0%, rgba(224,242,254,0.6) 100%);
+      border-radius: 9999px;
+      box-shadow: 0 10px 25px rgba(14, 165, 233, 0.14), inset 0 -4px 8px rgba(186, 230, 253, 0.75);
+      pointer-events: none;
+      z-index: 0;
+      animation: floatCloud linear infinite;
     }
-    @keyframes floatCloud { from { transform: translateX(-220px); } to { transform: translateX(115vw); } }
 
-    /* Mưa rơi */
+    .bg-cloud::before, .bg-cloud::after {
+      content: "";
+      position: absolute;
+      background: inherit;
+      border-radius: 9999px;
+    }
+
+    .bg-cloud::before { width: 52%; height: 135%; top: -55%; left: 16%; }
+    .bg-cloud::after { width: 42%; height: 115%; top: -42%; right: 16%; }
+
+    @keyframes floatCloud {
+      from { transform: translateX(-260px); }
+      to { transform: translateX(115vw); }
+    }
+
+    /* Mưa rơi 2.5D */
     .rain-drop {
-      position: fixed; width: 2px; height: 14px; background: rgba(186,230,253,0.75);
-      top: -20px; pointer-events: none; z-index: 1; animation: rainFall linear infinite;
+      position: fixed;
+      width: 2px;
+      height: 16px;
+      background: linear-gradient(180deg, transparent, rgba(224, 242, 254, 0.85));
+      top: -20px;
+      pointer-events: none;
+      z-index: 1;
+      animation: rainFall linear infinite;
     }
-    @keyframes rainFall { to { transform: translateY(105vh); } }
 
-    /* Thú cưng cute nhún nhảy ở góc tầng mây */
+    @keyframes rainFall {
+      to { transform: translateY(105vh) translateX(-18px); }
+    }
+
+    /* Khối giao diện nổi 2.5D Glassmorphic */
+    .panel-25d {
+      background: var(--glass-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1.5px solid var(--glass-border);
+      box-shadow:
+        0 14px 30px -10px rgba(15, 23, 42, 0.16),
+        0 5px 0 rgba(226, 232, 240, 0.85),
+        inset 0 2px 0 rgba(255, 255, 255, 0.95);
+    }
+
+    /* Nút bấm nổi khối 3D Tactile */
+    .btn-3d {
+      position: relative;
+      transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.14s ease, filter 0.14s ease;
+      box-shadow: 0 4px 0 rgba(15, 23, 42, 0.2), 0 8px 16px -4px rgba(15, 23, 42, 0.18);
+    }
+
+    .btn-3d:hover:not(:disabled) {
+      transform: translateY(-2px);
+      filter: brightness(1.04);
+    }
+
+    .btn-3d:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 rgba(15, 23, 42, 0.22), 0 3px 8px -2px rgba(15, 23, 42, 0.15);
+    }
+
+    /* Đảo mây 2.5D với mặt cắt đáy mây nổi khối */
+    .cloud-island-25d {
+      position: relative;
+      border-radius: 1.75rem;
+      transform-style: preserve-3d;
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .cloud-island-25d::after {
+      content: "";
+      position: absolute;
+      left: 14px;
+      right: 14px;
+      bottom: -8px;
+      height: 12px;
+      border-radius: 0 0 1.5rem 1.5rem;
+      background: linear-gradient(180deg, rgba(148, 163, 184, 0.35), rgba(100, 116, 139, 0.15));
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    .tier-card-1 {
+      background: linear-gradient(180deg, rgba(255,255,255,0.96) 0%, rgba(224,242,254,0.92) 100%);
+      border: 2px solid #7dd3fc;
+      box-shadow: 0 7px 0 #38bdf8, 0 18px 28px -8px rgba(2, 132, 199, 0.24), inset 0 2px 0 #ffffff;
+    }
+
+    .tier-card-2 {
+      background: linear-gradient(180deg, rgba(255,255,255,0.97) 0%, rgba(209,250,229,0.92) 100%);
+      border: 2px solid #34d399;
+      box-shadow: 0 7px 0 #10b981, 0 18px 28px -8px rgba(16, 185, 129, 0.26), inset 0 2px 0 #ffffff;
+    }
+
+    .tier-card-3 {
+      background: linear-gradient(180deg, rgba(255,253,240,0.98) 0%, rgba(254,240,138,0.88) 100%);
+      border: 2px solid #fbbf24;
+      box-shadow: 0 7px 0 #d97706, 0 18px 30px -8px rgba(245, 158, 11, 0.3), inset 0 2px 0 #ffffff;
+    }
+
+    .tier-card-4 {
+      background: linear-gradient(180deg, rgba(250,245,255,0.98) 0%, rgba(233,213,255,0.92) 100%);
+      border: 2px solid #a78bfa;
+      box-shadow: 0 7px 0 #7c3aed, 0 18px 32px -8px rgba(139, 92, 246, 0.32), inset 0 2px 0 #ffffff;
+    }
+
+    .tier-card-5 {
+      background: linear-gradient(180deg, rgba(255,241,242,0.98) 0%, rgba(254,226,226,0.94) 50%, rgba(254,249,195,0.94) 100%);
+      border: 2.5px solid #fb7185;
+      box-shadow: 0 8px 0 #e11d48, 0 20px 36px -8px rgba(244, 63, 94, 0.35), inset 0 2px 0 #ffffff;
+    }
+
+    /* Bệ đặt chậu 2.5D isometric */
+    .slot-pedestal-25d {
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
+      box-shadow: 0 5px 0 rgba(148, 163, 184, 0.45), 0 10px 16px -6px rgba(15, 23, 42, 0.16), inset 0 2px 0 rgba(255,255,255,0.9);
+    }
+
+    .slot-pedestal-25d:hover {
+      transform: translateY(-4px) scale(1.03);
+      box-shadow: 0 8px 0 rgba(14, 165, 233, 0.45), 0 14px 20px -6px rgba(2, 132, 199, 0.24), inset 0 2px 0 rgba(255,255,255,1);
+    }
+
+    .slot-pedestal-25d:active {
+      transform: translateY(1px) scale(0.98);
+    }
+
+    .slot-empty-25d {
+      background: radial-gradient(circle at 50% 35%, rgba(255,255,255,0.95), rgba(224,242,254,0.85));
+      border: 2px dashed #38bdf8;
+      box-shadow: inset 0 3px 8px rgba(14, 165, 233, 0.12), 0 4px 0 rgba(186, 230, 253, 0.8);
+    }
+
+    /* Hiệu ứng nổi 3D cho cây trồng & chậu */
+    .sprite-25d {
+      display: inline-block;
+      filter: drop-shadow(0 6px 5px rgba(15, 23, 42, 0.22));
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .slot-pedestal-25d:hover .sprite-25d {
+      transform: translateY(-3px) scale(1.08);
+    }
+
+    .plant-sway {
+      animation: plantSway 3.2s ease-in-out infinite;
+      transform-origin: bottom center;
+    }
+
+    @keyframes plantSway {
+      0%, 100% { transform: rotate(-2.5deg) translateY(0); }
+      50% { transform: rotate(2.5deg) translateY(-2px); }
+    }
+
+    /* Thú cưng cute nhún nhảy 2.5D ở góc tầng mây */
     .cute-pet {
       display: inline-block;
       animation: petBounce 2.2s ease-in-out infinite;
-      filter: drop-shadow(0 3px 4px rgba(0,0,0,0.15));
+      filter: drop-shadow(0 5px 4px rgba(15, 23, 42, 0.22));
     }
+
     @keyframes petBounce {
-      0%, 100% { transform: translateY(0) rotate(-3deg); }
-      50% { transform: translateY(-4px) rotate(4deg); }
+      0%, 100% { transform: translateY(0) rotate(-4deg) scale(1); }
+      50% { transform: translateY(-5px) rotate(4deg) scale(1.06); }
     }
 
     /* Viền Avatar tiến hóa theo cấp */
-    .avatar-ring-0 { border: 3px solid #94a3b8; box-shadow: 0 0 0 2px #fff; }
-    .avatar-ring-50 { border: 3px solid #10b981; box-shadow: 0 0 12px rgba(16,185,129,0.65); }
-    .avatar-ring-100 { border: 3px solid #f59e0b; box-shadow: 0 0 16px rgba(245,158,11,0.85), 0 0 0 2px #fef08a; }
+    .avatar-ring-0 { border: 3px solid #94a3b8; box-shadow: 0 4px 10px rgba(15,23,42,0.15), 0 0 0 2px #fff; }
+    .avatar-ring-50 { border: 3px solid #10b981; box-shadow: 0 4px 14px rgba(16,185,129,0.55), 0 0 0 2px #ecfdf5; }
+    .avatar-ring-100 { border: 3px solid #f59e0b; box-shadow: 0 4px 18px rgba(245,158,11,0.8), 0 0 0 2px #fef08a; }
 
-    /* Khung tầng mây cao cấp theo bậc */
-    .tier-card-1 { background: rgba(255,255,255,0.92); border: 2px solid #bae6fd; box-shadow: 0 8px 20px rgba(2,132,199,0.12); }
-    .tier-card-2 { background: linear-gradient(135deg, rgba(255,255,255,0.95), rgba(236,253,245,0.95)); border: 2px solid #34d399; box-shadow: 0 8px 22px rgba(16,185,129,0.18); }
-    .tier-card-3 { background: linear-gradient(135deg, rgba(255,251,235,0.96), rgba(254,243,199,0.94)); border: 2px solid #f59e0b; box-shadow: 0 10px 25px rgba(245,158,11,0.22); }
-    .tier-card-4 { background: linear-gradient(135deg, rgba(245,243,255,0.96), rgba(237,233,254,0.95)); border: 2px solid #8b5cf6; box-shadow: 0 10px 28px rgba(139,92,246,0.25); }
-    .tier-card-5 { background: linear-gradient(135deg, rgba(255,241,242,0.97), rgba(254,249,195,0.95)); border: 2.5px solid #f43f5e; box-shadow: 0 12px 32px rgba(244,63,94,0.28); }
+    .ready-glow {
+      animation: readyPulse 1.5s infinite;
+      box-shadow: 0 5px 0 #16a34a, 0 0 18px rgba(34, 197, 94, 0.45) !important;
+    }
 
-    .ready-glow { animation: readyPulse 1.5s infinite; }
     @keyframes readyPulse {
-      0%, 100% { box-shadow: 0 0 0 0 rgba(34,197,94,0.45); }
-      50% { box-shadow: 0 0 0 6px rgba(34,197,94,0); }
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-3px); }
     }
 
     /* Vòng quay may mắn */
@@ -76,199 +298,238 @@
 
     /* Thanh cuộn gọn nhẹ */
     ::-webkit-scrollbar { width: 5px; height: 5px; }
-    ::-webkit-scrollbar-thumb { background: rgba(14,165,233,0.35); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb { background: rgba(14,165,233,0.4); border-radius: 9999px; }
+
+    /* Hiệu ứng chữ & hạt bay nổi 2.5D */
+    .fx-float-text {
+      position: fixed;
+      pointer-events: none;
+      z-index: 130;
+      font-weight: 900;
+      font-size: 13px;
+      text-shadow: 0 2px 4px rgba(15, 23, 42, 0.35), 0 0 2px #fff;
+      animation: floatUpFade 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes floatUpFade {
+      0% { opacity: 0; transform: translate(-50%, 6px) scale(0.75); }
+      20% { opacity: 1; transform: translate(-50%, -6px) scale(1.08); }
+      100% { opacity: 0; transform: translate(-50%, -44px) scale(0.95); }
+    }
+
+    .fx-sparkle {
+      position: fixed;
+      pointer-events: none;
+      z-index: 129;
+      font-size: 14px;
+      animation: sparkleBurst 0.85s ease-out forwards;
+    }
+
+    @keyframes sparkleBurst {
+      0% { opacity: 1; transform: translate(-50%, -50%) scale(0.6); }
+      100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(1.2); }
+    }
   </style>
 </head>
 <body class="text-slate-800 select-none">
-  <!-- Bầu trời nền -->
-  <div id="sun-orb" class="sun-orb"></div>
-  <div class="bg-cloud" style="top:8%; width:150px; height:42px; animation-duration:36s;"></div>
-  <div class="bg-cloud" style="top:24%; width:200px; height:52px; animation-duration:48s; animation-delay:-14s;"></div>
-  <div class="bg-cloud" style="top:45%; width:130px; height:36px; animation-duration:32s; animation-delay:-8s;"></div>
-  <div id="weather-fx-layer"></div>
+  <!-- Cảnh quan bầu trời 2.5D -->
+  <div class="sky-backdrop">
+    <div id="sun-orb" class="sun-orb"></div>
+    <div class="distant-island" style="top:14%; left:6%; width:180px; height:48px; animation-delay:0s;"></div>
+    <div class="distant-island" style="top:36%; right:8%; width:220px; height:56px; animation-delay:-3s;"></div>
+    <div class="distant-island" style="top:64%; left:12%; width:160px; height:42px; animation-delay:-5s;"></div>
+    <div class="bg-cloud" style="top:9%; width:160px; height:44px; animation-duration:38s;"></div>
+    <div class="bg-cloud" style="top:26%; width:210px; height:54px; animation-duration:50s; animation-delay:-14s;"></div>
+    <div class="bg-cloud" style="top:48%; width:140px; height:38px; animation-duration:34s; animation-delay:-8s;"></div>
+    <div id="weather-fx-layer"></div>
+  </div>
 
   <!-- Thông báo nổi Toast -->
-  <div id="toast-box" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-[120] bg-slate-900/95 text-white px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-black shadow-2xl border border-white/15 opacity-0 pointer-events-none transition-opacity duration-200 text-center max-w-[92vw]">
+  <div id="toast-box" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-[120] bg-slate-900/95 text-white px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-extrabold shadow-2xl border border-white/20 opacity-0 pointer-events-none transition-opacity duration-200 text-center max-w-[92vw]">
     Thông báo
   </div>
 
   <!-- Banner Lời Mời Quay Số Trực Tuyến -->
   <div id="wheel-invite-banner" class="hidden fixed top-3 left-1/2 -translate-x-1/2 z-[115] bg-gradient-to-r from-violet-600 to-fuchsia-600 text-white px-4 py-3 rounded-2xl shadow-2xl border-2 border-yellow-300 flex items-center gap-3 max-w-[94vw]">
-    <div class="text-2xl">🎡</div>
+    <div class="text-2xl sprite-25d">🎡</div>
     <div class="text-xs">
       <div class="font-black" id="wheel-invite-text">Bạn nhận được lời mời quay số!</div>
       <div class="text-[11px] opacity-90">Vào chung phòng quay nhận vàng ngay</div>
     </div>
-    <button type="button" onclick="acceptWheelInvite()" class="px-3 py-1.5 rounded-xl bg-yellow-400 text-slate-950 font-black text-xs shrink-0 shadow">Tham Gia</button>
+    <button type="button" onclick="acceptWheelInvite()" class="btn-3d px-3 py-1.5 rounded-xl bg-yellow-400 text-slate-950 font-black text-xs shrink-0">Tham Gia</button>
     <button type="button" onclick="dismissWheelInvite()" class="px-2 py-1 rounded-lg bg-white/20 text-white font-black text-xs">✕</button>
   </div>
 
-  <!-- ================= MÀN HÌNH ĐĂNG NHẬP / ĐĂNG KÝ ================= -->
+  <!-- ================= MÀN HÌNH ĐĂNG NHẬP / ĐĂNG KÝ 2.5D ================= -->
   <div id="auth-screen" class="relative z-10 min-h-screen flex items-center justify-center p-4">
-    <div class="w-full max-w-md bg-white/95 backdrop-blur-xl rounded-3xl p-6 shadow-2xl border-2 border-sky-200 space-y-5">
-      <div class="text-center space-y-1">
-        <div class="text-5xl">☁️🌱🏰</div>
-        <h1 class="text-2xl font-black text-sky-900 tracking-tight">Khu Vườn Trên Mây</h1>
-        <p class="text-xs font-bold text-slate-500">Đăng nhập bằng mã ID 6 chữ số để đồng bộ trực tuyến</p>
+    <div class="w-full max-w-md panel-25d rounded-[2rem] p-6 sm:p-7 space-y-5">
+      <div class="text-center space-y-1.5">
+        <div class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-2xl bg-gradient-to-b from-sky-100 to-white border border-sky-200 shadow-inner">
+          <span class="text-4xl sprite-25d">☁️</span>
+          <span class="text-4xl sprite-25d plant-sway">🌱</span>
+          <span class="text-4xl sprite-25d">🏰</span>
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-black text-sky-950 tracking-tight pt-1">Khu Vườn Trên Mây</h1>
+        <p class="text-xs font-bold text-slate-500">Thế giới nông trại mây 2.5D • Đồng bộ trực tuyến ID 6 số</p>
       </div>
 
       <div class="space-y-3">
         <div>
           <label class="block text-xs font-black text-slate-700 mb-1">👤 Tên chủ vườn (khi đăng ký mới):</label>
           <input id="auth-name-input" type="text" maxlength="20" placeholder="Ví dụ: Bắp Cải, Mây Trắng..."
-            class="w-full px-3.5 py-2.5 rounded-2xl border-2 border-sky-200 focus:border-sky-500 outline-none font-bold text-sm bg-sky-50/50" />
+            class="w-full px-3.5 py-2.5 rounded-2xl border-2 border-sky-200 focus:border-sky-500 outline-none font-bold text-sm bg-white/90 shadow-inner" />
         </div>
 
         <div>
           <label class="block text-xs font-black text-slate-700 mb-1">🔢 Mã ID 6 chữ số:</label>
           <div class="flex gap-2">
             <input id="auth-id-input" type="text" inputmode="numeric" maxlength="6" placeholder="Nhập 6 chữ số (VD: 123456)"
-              class="flex-1 px-3.5 py-2.5 rounded-2xl border-2 border-sky-200 focus:border-sky-500 outline-none font-black text-base tracking-widest bg-sky-50/50" />
-            <button type="button" onclick="generateRandom6Id()" class="px-3.5 py-2.5 rounded-2xl bg-sky-100 hover:bg-sky-200 text-sky-900 font-black text-xs shrink-0">
+              class="flex-1 px-3.5 py-2.5 rounded-2xl border-2 border-sky-200 focus:border-sky-500 outline-none font-black text-base tracking-widest bg-white/90 shadow-inner" />
+            <button type="button" onclick="generateRandom6Id()" class="btn-3d px-3.5 py-2.5 rounded-2xl bg-sky-100 hover:bg-sky-200 text-sky-900 font-black text-xs shrink-0 border border-sky-300">
               🎲 Ngẫu nhiên
             </button>
           </div>
         </div>
 
         <div class="grid grid-cols-2 gap-2.5 pt-1">
-          <button type="button" onclick="handleAuthSubmit('login')" class="py-3 rounded-2xl bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-600 hover:to-blue-700 text-white font-black text-sm shadow-lg">
+          <button type="button" onclick="handleAuthSubmit('login')" class="btn-3d py-3 rounded-2xl bg-gradient-to-b from-sky-400 to-blue-600 text-white font-black text-sm">
             🚪 Đăng Nhập
           </button>
-          <button type="button" onclick="handleAuthSubmit('register')" class="py-3 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-black text-sm shadow-lg">
+          <button type="button" onclick="handleAuthSubmit('register')" class="btn-3d py-3 rounded-2xl bg-gradient-to-b from-emerald-400 to-teal-600 text-white font-black text-sm">
             ✨ Đăng Ký Mới
           </button>
         </div>
       </div>
 
-      <div class="pt-2 border-t border-slate-100">
+      <div class="pt-2 border-t border-slate-200/70">
         <div class="text-[11px] font-black text-slate-500 mb-2">⚡ Tài khoản đã lưu / Trực tuyến gần đây:</div>
         <div id="saved-accounts-chips" class="flex flex-wrap gap-1.5 max-h-28 overflow-y-auto"></div>
       </div>
     </div>
   </div>
 
-  <!-- ================= GIAO DIỆN CHÍNH CỦA GAME ================= -->
-  <div id="game-app" class="hidden relative z-10 max-w-4xl mx-auto p-2.5 sm:p-4 pb-16 space-y-3">
+  <!-- ================= GIAO DIỆN CHÍNH CỦA GAME 2.5D ================= -->
+  <div id="game-app" class="hidden relative z-10 max-w-4xl mx-auto p-2.5 sm:p-4 pb-20 space-y-3.5">
     <!-- HEADER THÔNG TIN NGƯỜI CHƠI & ĐỒNG HỒ THỜI TIẾT -->
-    <header class="bg-white/92 backdrop-blur-xl rounded-3xl p-3 sm:p-4 shadow-xl border border-white space-y-2.5">
+    <header class="panel-25d rounded-3xl p-3 sm:p-4 space-y-3">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <!-- Trái: Avatar + Tên + ID + Huy hiệu Admin -->
-        <div class="flex items-center gap-2.5">
+        <div class="flex items-center gap-3">
           <div id="player-avatar-frame" onclick="openSettingsModal()" title="Bấm để đổi Avatar & Tên"
-            class="w-12 h-12 sm:w-14 sm:h-14 rounded-full overflow-hidden bg-sky-100 flex items-center justify-center text-2xl cursor-pointer shrink-0 avatar-ring-0">
+            class="w-12 h-12 sm:w-14 sm:h-14 rounded-full overflow-hidden bg-gradient-to-b from-sky-100 to-white flex items-center justify-center text-2xl cursor-pointer shrink-0 avatar-ring-0 transition-transform hover:scale-105">
             🧑‍🌾
           </div>
           <div>
             <div class="flex items-center gap-1.5 flex-wrap">
               <span id="ui-user-name" class="font-black text-sm sm:text-base text-slate-900">Nông Dân</span>
-              <span id="ui-user-id" class="px-2 py-0.5 rounded-lg bg-sky-100 text-sky-800 font-black text-[11px]">#000000</span>
+              <span id="ui-user-id" class="px-2 py-0.5 rounded-lg bg-sky-100 border border-sky-200 text-sky-900 font-black text-[11px] shadow-sm">#000000</span>
               <button type="button" id="ui-rank-badge" onclick="openAdminModal()" title="Bấm để mở Quản Trị Admin"
-                class="px-2 py-0.5 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 font-black text-[11px] transition">
+                class="btn-3d px-2.5 py-0.5 rounded-lg bg-gradient-to-b from-amber-100 to-amber-200 border border-amber-300 text-amber-950 font-black text-[11px]">
                 🌱 Newbie (Mốc 0+)
               </button>
             </div>
             <!-- Thanh Cấp Độ & Kinh Nghiệm -->
-            <div class="flex items-center gap-2 mt-1">
+            <div class="flex items-center gap-2 mt-1.5">
               <span class="text-xs font-black text-indigo-700">⭐ Lv.<span id="ui-level">1</span>/100</span>
-              <div class="w-28 sm:w-40 h-2.5 bg-slate-200 rounded-full overflow-hidden">
-                <div id="ui-xp-bar" class="h-full bg-gradient-to-r from-indigo-500 to-sky-400 transition-all duration-300" style="width: 0%"></div>
+              <div class="w-28 sm:w-44 h-3 bg-slate-200/90 rounded-full overflow-hidden p-0.5 shadow-inner border border-slate-300/70">
+                <div id="ui-xp-bar" class="h-full rounded-full bg-gradient-to-r from-indigo-500 via-sky-400 to-cyan-300 transition-all duration-300" style="width: 0%"></div>
               </div>
-              <span id="ui-xp-text" class="text-[10px] font-bold text-slate-500">0/100 XP</span>
+              <span id="ui-xp-text" class="text-[10px] font-extrabold text-slate-600">0/100 XP</span>
             </div>
           </div>
         </div>
-
-        <!-- Phải: Đồng hồ thực tế, Thời tiết & Nút Cài đặt / Thoát -->
+        <!-- Phải: Đồng hồ thực tế, Thời tiết & Nút Âm thanh / Cài đặt / Thoát -->
         <div class="flex items-center gap-1.5 sm:gap-2 ml-auto">
-          <div class="text-right bg-sky-50 border border-sky-200 px-2.5 py-1 rounded-2xl">
-            <div id="ui-clock" class="text-[11px] font-black text-sky-900">00:00:00</div>
+          <div class="text-right bg-gradient-to-b from-sky-50 to-white border border-sky-200 px-3 py-1 rounded-2xl shadow-sm">
+            <div id="ui-clock" class="text-[11px] font-black text-sky-950">00:00:00</div>
             <div id="ui-weather" class="text-[10px] font-bold text-slate-600">☀️ Trời quang</div>
           </div>
-          <button type="button" onclick="openSettingsModal()" class="p-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-black text-xs" title="Cài đặt hồ sơ">⚙️</button>
-          <button type="button" onclick="logoutAccount()" class="p-2.5 rounded-2xl bg-rose-100 hover:bg-rose-200 text-rose-700 font-black text-xs" title="Đăng xuất">🚪</button>
+          <button type="button" id="sfx-toggle-btn" onclick="toggleSfx()" class="btn-3d p-2.5 rounded-2xl bg-gradient-to-b from-amber-50 to-amber-100 border border-amber-300 text-amber-900 font-black text-xs" title="Bật/Tắt Âm thanh SFX">🔊</button>
+          <button type="button" onclick="openSettingsModal()" class="btn-3d p-2.5 rounded-2xl bg-gradient-to-b from-white to-slate-100 border border-slate-200 text-slate-700 font-black text-xs" title="Cài đặt hồ sơ">⚙️</button>
+          <button type="button" onclick="logoutAccount()" class="btn-3d p-2.5 rounded-2xl bg-gradient-to-b from-rose-100 to-rose-200 border border-rose-300 text-rose-800 font-black text-xs" title="Đăng xuất">🚪</button>
         </div>
       </div>
 
-      <!-- Dòng Tài Nguyên -->
-      <div class="grid grid-cols-4 gap-2 pt-1 border-t border-slate-100 text-center">
-        <div class="bg-amber-50 border border-amber-200 rounded-2xl py-1.5 px-2">
-          <div class="text-[10px] font-bold text-amber-700">Vàng hiện có</div>
-          <div class="font-black text-xs sm:text-sm text-amber-900">💰 <span id="ui-gold">0</span></div>
+      <!-- Dòng Tài Nguyên Nổi Khối 2.5D -->
+      <div class="grid grid-cols-4 gap-2 pt-1.5 border-t border-slate-200/70 text-center">
+        <div class="bg-gradient-to-b from-amber-50 to-amber-100/80 border border-amber-300/80 rounded-2xl py-1.5 px-2 shadow-sm">
+          <div class="text-[10px] font-bold text-amber-800">Vàng hiện có</div>
+          <div class="font-black text-xs sm:text-sm text-amber-950">💰 <span id="ui-gold">0</span></div>
         </div>
-        <div class="bg-sky-50 border border-sky-200 rounded-2xl py-1.5 px-2">
-          <div class="text-[10px] font-bold text-sky-700">Tổng chậu</div>
-          <div class="font-black text-xs sm:text-sm text-sky-900">🪴 <span id="ui-total-pots">0</span></div>
+        <div class="bg-gradient-to-b from-sky-50 to-sky-100/80 border border-sky-300/80 rounded-2xl py-1.5 px-2 shadow-sm">
+          <div class="text-[10px] font-bold text-sky-800">Tổng chậu</div>
+          <div class="font-black text-xs sm:text-sm text-sky-950">🪴 <span id="ui-total-pots">0</span></div>
         </div>
-        <div class="bg-purple-50 border border-purple-200 rounded-2xl py-1.5 px-2">
-          <div class="text-[10px] font-bold text-purple-700">Phân bón</div>
-          <div class="font-black text-xs sm:text-sm text-purple-900">🧪 <span id="ui-fert">0</span></div>
+        <div class="bg-gradient-to-b from-purple-50 to-purple-100/80 border border-purple-300/80 rounded-2xl py-1.5 px-2 shadow-sm">
+          <div class="text-[10px] font-bold text-purple-800">Phân bón</div>
+          <div class="font-black text-xs sm:text-sm text-purple-950">🧪 <span id="ui-fert">0</span></div>
         </div>
-        <div class="bg-emerald-50 border border-emerald-200 rounded-2xl py-1.5 px-2">
-          <div class="text-[10px] font-bold text-emerald-700">Tầng mở</div>
-          <div class="font-black text-xs sm:text-sm text-emerald-900">☁️ <span id="ui-layers-unlocked">1</span>/15</div>
+        <div class="bg-gradient-to-b from-emerald-50 to-emerald-100/80 border border-emerald-300/80 rounded-2xl py-1.5 px-2 shadow-sm">
+          <div class="text-[10px] font-bold text-emerald-800">Tầng mở</div>
+          <div class="font-black text-xs sm:text-sm text-emerald-950">☁️ <span id="ui-layers-unlocked">1</span>/15</div>
         </div>
       </div>
     </header>
 
-    <!-- THANH TRUY CẬP NHANH: CỬA HÀNG / KHO / CHỢ / TẶNG QUÀ / QUAY SỐ / CẤP ĐỘ -->
-    <section class="relative z-20 grid grid-cols-3 sm:grid-cols-6 gap-1.5 sm:gap-2">
-      <button type="button" onclick="openShopModal()" class="py-2.5 px-2 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 text-white font-black text-xs shadow-md flex items-center justify-center gap-1">
+    <!-- THANH TRUY CẬP NHANH 3D -->
+    <section class="relative z-20 grid grid-cols-3 sm:grid-cols-6 gap-2">
+      <button type="button" onclick="openShopModal()" class="btn-3d py-2.5 px-2 rounded-2xl bg-gradient-to-b from-amber-400 to-orange-600 text-white font-black text-xs flex items-center justify-center gap-1">
         🛒 Cửa Hàng
       </button>
-      <button type="button" onclick="openWarehouseModal()" class="py-2.5 px-2 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white font-black text-xs shadow-md flex items-center justify-center gap-1">
+      <button type="button" onclick="openWarehouseModal()" class="btn-3d py-2.5 px-2 rounded-2xl bg-gradient-to-b from-emerald-400 to-teal-600 text-white font-black text-xs flex items-center justify-center gap-1">
         🧺 Kho Nông Sản
       </button>
-      <button type="button" onclick="openMarketModal()" class="py-2.5 px-2 rounded-2xl bg-gradient-to-br from-sky-500 to-indigo-600 text-white font-black text-xs shadow-md flex items-center justify-center gap-1">
+      <button type="button" onclick="openMarketModal()" class="btn-3d py-2.5 px-2 rounded-2xl bg-gradient-to-b from-sky-400 to-indigo-600 text-white font-black text-xs flex items-center justify-center gap-1">
         🏪 Chợ Giao Thương
       </button>
-      <button type="button" onclick="openGiftModal()" class="py-2.5 px-2 rounded-2xl bg-gradient-to-br from-pink-500 to-rose-600 text-white font-black text-xs shadow-md flex items-center justify-center gap-1">
+      <button type="button" onclick="openGiftModal()" class="btn-3d py-2.5 px-2 rounded-2xl bg-gradient-to-b from-pink-400 to-rose-600 text-white font-black text-xs flex items-center justify-center gap-1">
         💝 Tặng Quà
       </button>
-      <button type="button" onclick="openLuckyWheelModal()" class="py-2.5 px-2 rounded-2xl bg-gradient-to-br from-violet-500 to-purple-700 text-white font-black text-xs shadow-md flex items-center justify-center gap-1">
+      <button type="button" onclick="openLuckyWheelModal()" class="btn-3d py-2.5 px-2 rounded-2xl bg-gradient-to-b from-violet-500 to-purple-700 text-white font-black text-xs flex items-center justify-center gap-1">
         🎡 Quay Số
       </button>
-      <button type="button" onclick="openLevelModal()" class="py-2.5 px-2 rounded-2xl bg-gradient-to-br from-slate-700 to-slate-900 text-white font-black text-xs shadow-md flex items-center justify-center gap-1">
+      <button type="button" onclick="openLevelModal()" class="btn-3d py-2.5 px-2 rounded-2xl bg-gradient-to-b from-slate-600 to-slate-900 text-white font-black text-xs flex items-center justify-center gap-1">
         🏆 Bảng Cấp Độ
       </button>
     </section>
 
     <!-- THANH CÔNG CỤ & CHỌN NHANH CHẬU / HẠT GIỐNG -->
-    <section id="my-garden-controls" class="relative z-20 bg-white/92 backdrop-blur-xl rounded-3xl p-3 shadow-lg border border-white space-y-2.5">
+    <section id="my-garden-controls" class="relative z-20 panel-25d rounded-3xl p-3 space-y-2.5">
       <div class="flex flex-wrap items-center gap-1.5">
-        <button type="button" id="tool-pot" onclick="selectTool('pot')" class="px-3 py-2 rounded-xl font-black text-xs bg-sky-600 text-white shadow">🪴 Đặt Chậu</button>
-        <button type="button" id="tool-seed" onclick="selectTool('seed')" class="px-3 py-2 rounded-xl font-black text-xs bg-slate-100 text-slate-700">🌱 Gieo Hạt</button>
-        <button type="button" id="tool-water" onclick="selectTool('water')" class="px-3 py-2 rounded-xl font-black text-xs bg-slate-100 text-slate-700">💧 Tưới (-15%)</button>
-        <button type="button" id="tool-fert" onclick="selectTool('fert')" class="px-3 py-2 rounded-xl font-black text-xs bg-slate-100 text-slate-700">🧪 Bón (-40%)</button>
-        <button type="button" id="tool-store" onclick="selectTool('store')" class="px-3 py-2 rounded-xl font-black text-xs bg-slate-100 text-slate-700">📦 Cất Chậu</button>
+        <button type="button" id="tool-pot" onclick="selectTool('pot')" class="btn-3d px-3 py-2 rounded-xl font-black text-xs bg-gradient-to-b from-sky-500 to-sky-700 text-white">🪴 Đặt Chậu</button>
+        <button type="button" id="tool-seed" onclick="selectTool('seed')" class="btn-3d px-3 py-2 rounded-xl font-black text-xs bg-white text-slate-700 border border-slate-200">🌱 Gieo Hạt</button>
+        <button type="button" id="tool-water" onclick="selectTool('water')" class="btn-3d px-3 py-2 rounded-xl font-black text-xs bg-white text-slate-700 border border-slate-200">💧 Tưới (-15%)</button>
+        <button type="button" id="tool-fert" onclick="selectTool('fert')" class="btn-3d px-3 py-2 rounded-xl font-black text-xs bg-white text-slate-700 border border-slate-200">🧪 Bón (-40%)</button>
+        <button type="button" id="tool-store" onclick="selectTool('store')" class="btn-3d px-3 py-2 rounded-xl font-black text-xs bg-white text-slate-700 border border-slate-200">📦 Cất Chậu</button>
 
         <div class="flex items-center gap-1.5 ml-auto flex-wrap">
-          <button type="button" onclick="harvestAllGarden()" class="px-2.5 py-2 rounded-xl bg-emerald-100 hover:bg-emerald-200 text-emerald-900 font-black text-[11px]">✨ Thu Tất Cả</button>
-          <button type="button" onclick="plantAllGarden()" class="px-2.5 py-2 rounded-xl bg-lime-100 hover:bg-lime-200 text-lime-900 font-black text-[11px]">🌾 Trồng Tất Cả</button>
-          <button type="button" onclick="careAllGarden()" class="px-2.5 py-2 rounded-xl bg-cyan-100 hover:bg-cyan-200 text-cyan-900 font-black text-[11px]">🚿 Chăm Tất Cả</button>
+          <button type="button" onclick="harvestAllGarden()" class="btn-3d px-2.5 py-2 rounded-xl bg-gradient-to-b from-emerald-100 to-emerald-200 border border-emerald-300 text-emerald-950 font-black text-[11px]">✨ Thu Tất Cả</button>
+          <button type="button" onclick="plantAllGarden()" class="btn-3d px-2.5 py-2 rounded-xl bg-gradient-to-b from-lime-100 to-lime-200 border border-lime-300 text-lime-950 font-black text-[11px]">🌾 Trồng Tất Cả</button>
+          <button type="button" onclick="careAllGarden()" class="btn-3d px-2.5 py-2 rounded-xl bg-gradient-to-b from-cyan-100 to-cyan-200 border border-cyan-300 text-cyan-950 font-black text-[11px]">🚿 Chăm Tất Cả</button>
         </div>
       </div>
 
       <!-- Khung hiển thị song song Chậu & Hạt Giống để chọn tức thì -->
       <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
-        <div class="bg-sky-50/80 rounded-2xl p-2.5 border border-sky-200">
-          <div class="text-[11px] font-black text-sky-900 mb-2">🪴 Danh sách Chậu (Bấm chọn để đặt):</div>
+        <div class="bg-gradient-to-b from-sky-50/90 to-white/80 rounded-2xl p-2.5 border border-sky-200 shadow-inner">
+          <div class="text-[11px] font-black text-sky-950 mb-2">🪴 Danh sách Chậu (Bấm chọn để đặt):</div>
           <div id="quick-pots-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-1.5 max-h-44 overflow-y-auto pr-1"></div>
         </div>
-        <div class="bg-emerald-50/80 rounded-2xl p-2.5 border border-emerald-200">
-          <div class="text-[11px] font-black text-emerald-900 mb-2">🌱 Danh sách Hạt Giống (Bấm chọn để gieo / Trồng tất cả):</div>
+        <div class="bg-gradient-to-b from-emerald-50/90 to-white/80 rounded-2xl p-2.5 border border-emerald-200 shadow-inner">
+          <div class="text-[11px] font-black text-emerald-950 mb-2">🌱 Danh sách Hạt Giống (Bấm chọn để gieo / Trồng tất cả):</div>
           <div id="quick-seeds-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-1.5 max-h-44 overflow-y-auto pr-1"></div>
         </div>
       </div>
     </section>
 
     <!-- THANH CHUYỂN ĐỔI THĂM VƯỜN BẠN BÈ -->
-    <section class="bg-white/92 backdrop-blur-xl rounded-3xl p-3 shadow-lg border border-white space-y-2">
+    <section class="panel-25d rounded-3xl p-3 space-y-2">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div class="text-xs font-black text-indigo-950">🌍 Vườn Trực Tuyến & Thăm Bạn Bè:</div>
         <div class="flex items-center gap-1.5">
           <input id="visit-id-input" type="text" inputmode="numeric" maxlength="6" placeholder="Nhập ID 6 số..."
-            class="w-32 px-2.5 py-1.5 rounded-xl border border-indigo-200 text-xs font-black outline-none" />
-          <button type="button" onclick="visitFriendByInput()" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-black text-xs">
+            class="w-32 px-2.5 py-1.5 rounded-xl border border-indigo-200 bg-white text-xs font-black outline-none shadow-inner" />
+          <button type="button" onclick="visitFriendByInput()" class="btn-3d px-3.5 py-1.5 rounded-xl bg-gradient-to-b from-indigo-500 to-indigo-700 text-white font-black text-xs">
             🚀 Thăm
           </button>
         </div>
@@ -276,8 +537,8 @@
       <div id="friends-online-bar" class="flex items-center gap-2 overflow-x-auto pb-1"></div>
     </section>
 
-    <!-- BANNER KHI ĐANG THĂM VƯỜN BẠN BÈ (CÓ THANH XP ĐỒNG BỘ & THAO TÁC 1 CHẠM) -->
-    <section id="friend-visit-banner" class="hidden bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 text-white rounded-3xl p-3.5 shadow-2xl border-2 border-yellow-300 space-y-2">
+    <!-- BANNER KHI ĐANG THĂM VƯỜN BẠN BÈ -->
+    <section id="friend-visit-banner" class="hidden bg-gradient-to-br from-indigo-600 via-purple-600 to-pink-600 text-white rounded-3xl p-3.5 shadow-2xl border-2 border-yellow-300 space-y-2">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div class="flex items-center gap-3">
           <div id="friend-banner-avatar" class="w-12 h-12 rounded-full overflow-hidden bg-white/20 flex items-center justify-center text-2xl shrink-0 avatar-ring-0">
@@ -303,20 +564,20 @@
           </div>
         </div>
 
-        <button type="button" onclick="returnToMyGarden()" class="px-4 py-2 rounded-2xl bg-yellow-400 hover:bg-yellow-300 text-slate-950 font-black text-xs shadow-lg">
+        <button type="button" onclick="returnToMyGarden()" class="btn-3d px-4 py-2 rounded-2xl bg-gradient-to-b from-yellow-300 to-amber-400 text-slate-950 font-black text-xs">
           🏡 Về Vườn Mình
         </button>
       </div>
-      <div class="text-[11px] font-bold bg-black/20 rounded-xl px-3 py-1.5">
+      <div class="text-[11px] font-bold bg-black/25 rounded-xl px-3 py-1.5">
         💡 <b>Chạm 1 lần trực tiếp vào ô trên mây:</b> Ô trống → Đặt chậu hộ • Chậu trống → Trồng cây hộ (+50% XP) • Cây đang lớn → Tưới & Bón phân hộ (+50% XP) • Cây chín → Thu hoạch hộ (+50% vàng & XP)!
       </div>
     </section>
 
-    <!-- DANH SÁCH 15 TẦNG MÂY -->
-    <main id="cloud-layers-container" class="space-y-3"></main>
+    <!-- DANH SÁCH 15 ĐẢO MÂY 2.5D -->
+    <main id="cloud-layers-container" class="space-y-4 pt-1"></main>
 
     <!-- NHẬT KÝ HOẠT ĐỘNG -->
-    <section class="bg-white/90 backdrop-blur-xl rounded-3xl p-3.5 shadow-lg border border-white">
+    <section class="panel-25d rounded-3xl p-3.5">
       <div class="text-xs font-black text-slate-800 mb-1.5">📜 Nhật Ký Hoạt Động Vườn:</div>
       <div id="activity-log-list" class="space-y-1 max-h-32 overflow-y-auto text-[11px] font-bold text-slate-600"></div>
     </section>
@@ -325,10 +586,10 @@
   <!-- ================= CÁC HỘP THOẠI MODAL ================= -->
 
   <!-- 1. Modal Chào Mừng & Xác Thực Mật Khẩu Cấp 2 -->
-  <div id="welcome-modal" class="hidden fixed inset-0 z-[100] bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-md w-full p-5 shadow-2xl border-2 border-sky-200 space-y-4">
+  <div id="welcome-modal" class="hidden fixed inset-0 z-[100] bg-slate-950/70 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="panel-25d bg-white rounded-3xl max-w-md w-full p-5 space-y-4">
       <div class="text-center">
-        <div class="text-4xl">🌤️🎉</div>
+        <div class="text-4xl sprite-25d">🌤️🎉</div>
         <h2 class="text-lg font-black text-sky-950 mt-1">Chào Mừng Trở Lại Khu Vườn!</h2>
         <p id="welcome-announcement-text" class="mt-2 p-3 rounded-2xl bg-amber-50 border border-amber-200 text-xs font-bold text-amber-950">
           Chào mừng bạn đến với Khu Vườn Trên Mây! Chúc bạn chăm cây vui vẻ!
@@ -339,54 +600,54 @@
       <div id="sec2-verify-box" class="hidden p-3.5 rounded-2xl bg-rose-50 border-2 border-rose-200 space-y-2">
         <div class="text-xs font-black text-rose-900">🔐 Tài khoản đã bật Mật khẩu cấp 2:</div>
         <input id="sec2-login-input" type="password" placeholder="Nhập mật khẩu cấp 2 để vào vườn..."
-          class="w-full px-3 py-2 rounded-xl border border-rose-300 text-xs font-black outline-none" />
+          class="w-full px-3 py-2 rounded-xl border border-rose-300 text-xs font-black outline-none bg-white" />
         <div class="flex gap-2">
-          <button type="button" onclick="verifySecondaryPasswordToEnter()" class="flex-1 py-2 rounded-xl bg-rose-600 text-white font-black text-xs">🔓 Xác Nhận Vào Vườn</button>
-          <button type="button" onclick="logoutAccount()" class="px-3 py-2 rounded-xl bg-slate-200 text-slate-700 font-black text-xs">🚪 Thoát</button>
+          <button type="button" onclick="verifySecondaryPasswordToEnter()" class="btn-3d flex-1 py-2 rounded-xl bg-rose-600 text-white font-black text-xs">🔓 Xác Nhận Vào Vườn</button>
+          <button type="button" onclick="logoutAccount()" class="btn-3d px-3 py-2 rounded-xl bg-slate-200 text-slate-700 font-black text-xs">🚪 Thoát</button>
         </div>
       </div>
 
       <div id="sec2-setup-box" class="p-3 rounded-2xl bg-sky-50 border border-sky-200 space-y-2">
         <div class="text-xs font-black text-sky-900" id="sec2-setup-title">🛡️ Thiết lập Mật khẩu cấp 2 (Chống mất đồ):</div>
         <input id="sec2-old-input" type="password" placeholder="Nhập mật khẩu cấp 2 CŨ (nếu muốn đổi)..."
-          class="hidden w-full px-3 py-2 rounded-xl border border-sky-200 text-xs font-bold outline-none" />
+          class="hidden w-full px-3 py-2 rounded-xl border border-sky-200 text-xs font-bold outline-none bg-white" />
         <div class="flex gap-2">
           <input id="sec2-new-input" type="password" placeholder="Nhập mật khẩu cấp 2 mới..."
-            class="flex-1 px-3 py-2 rounded-xl border border-sky-200 text-xs font-bold outline-none" />
-          <button type="button" onclick="saveSecondaryPassword()" class="px-3 py-2 rounded-xl bg-sky-600 text-white font-black text-xs shrink-0">Lưu MK2</button>
+            class="flex-1 px-3 py-2 rounded-xl border border-sky-200 text-xs font-bold outline-none bg-white" />
+          <button type="button" onclick="saveSecondaryPassword()" class="btn-3d px-3 py-2 rounded-xl bg-sky-600 text-white font-black text-xs shrink-0">Lưu MK2</button>
         </div>
       </div>
 
-      <button type="button" id="welcome-enter-btn" onclick="closeWelcomeModal()" class="w-full py-3 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-600 text-white font-black text-sm shadow-lg">
+      <button type="button" id="welcome-enter-btn" onclick="closeWelcomeModal()" class="btn-3d w-full py-3 rounded-2xl bg-gradient-to-b from-emerald-400 to-teal-600 text-white font-black text-sm">
         🌱 Bắt Đầu Chăm Vườn
       </button>
     </div>
   </div>
 
   <!-- 2. Modal Chọn Nhanh Chậu / Hạt Khi Chạm Ô -->
-  <div id="slot-picker-modal" class="hidden fixed inset-0 z-[95] bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-lg w-full p-4 shadow-2xl space-y-3 max-h-[85vh] flex flex-col">
+  <div id="slot-picker-modal" class="hidden fixed inset-0 z-[95] bg-slate-950/60 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="panel-25d bg-white rounded-3xl max-w-lg w-full p-4 space-y-3 max-h-[85vh] flex flex-col">
       <div class="flex items-center justify-between">
         <h3 id="slot-picker-title" class="font-black text-sm text-slate-900">Chọn Chậu / Hạt Giống</h3>
-        <button type="button" onclick="closeModal('slot-picker-modal')" class="w-8 h-8 rounded-full bg-slate-100 font-black text-xs">✕</button>
+        <button type="button" onclick="closeModal('slot-picker-modal')" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 font-black text-xs">✕</button>
       </div>
       <div id="slot-picker-list" class="grid grid-cols-2 sm:grid-cols-3 gap-2 overflow-y-auto pr-1"></div>
     </div>
   </div>
 
   <!-- 3. Modal Cửa Hàng -->
-  <div id="shop-modal" class="hidden fixed inset-0 z-[90] bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-lg w-full p-5 shadow-2xl space-y-3 max-h-[88vh] flex flex-col">
+  <div id="shop-modal" class="hidden fixed inset-0 z-[90] bg-slate-950/60 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="panel-25d bg-white rounded-3xl max-w-lg w-full p-5 space-y-3 max-h-[88vh] flex flex-col">
       <div class="flex items-center justify-between">
         <h3 class="font-black text-base text-amber-900">🛒 Cửa Hàng Vật Phẩm & Chậu</h3>
-        <button type="button" onclick="closeModal('shop-modal')" class="w-8 h-8 rounded-full bg-slate-100 font-black text-xs">✕</button>
+        <button type="button" onclick="closeModal('shop-modal')" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 font-black text-xs">✕</button>
       </div>
       <div class="p-3 rounded-2xl bg-purple-50 border border-purple-200 flex items-center justify-between">
         <div>
           <div class="font-black text-xs text-purple-950">🧪 Phân Bón Siêu Tốc (Giảm 40% thời gian)</div>
           <div class="text-[11px] font-bold text-purple-700">Trong túi hiện có: <span id="shop-fert-count">0</span></div>
         </div>
-        <button type="button" onclick="buyFertilizer(1)" class="px-3.5 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-black text-xs">
+        <button type="button" onclick="buyFertilizer(1)" class="btn-3d px-3.5 py-2 rounded-xl bg-purple-600 text-white font-black text-xs">
           Mua (<span id="shop-fert-price">25</span>💰)
         </button>
       </div>
@@ -395,13 +656,13 @@
   </div>
 
   <!-- 4. Modal Kho Nông Sản -->
-  <div id="warehouse-modal" class="hidden fixed inset-0 z-[90] bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-lg w-full p-5 shadow-2xl space-y-3 max-h-[88vh] flex flex-col">
+  <div id="warehouse-modal" class="hidden fixed inset-0 z-[90] bg-slate-950/60 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="panel-25d bg-white rounded-3xl max-w-lg w-full p-5 space-y-3 max-h-[88vh] flex flex-col">
       <div class="flex items-center justify-between">
         <h3 class="font-black text-base text-emerald-900">🧺 Kho Nông Sản Thu Hoạch</h3>
         <div class="flex items-center gap-2">
-          <button type="button" onclick="sellAllStorage()" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white font-black text-xs">💰 Bán Tất Cả</button>
-          <button type="button" onclick="closeModal('warehouse-modal')" class="w-8 h-8 rounded-full bg-slate-100 font-black text-xs">✕</button>
+          <button type="button" onclick="sellAllStorage()" class="btn-3d px-3 py-1.5 rounded-xl bg-emerald-600 text-white font-black text-xs">💰 Bán Tất Cả</button>
+          <button type="button" onclick="closeModal('warehouse-modal')" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 font-black text-xs">✕</button>
         </div>
       </div>
       <div id="warehouse-list" class="space-y-2 overflow-y-auto pr-1"></div>
@@ -409,36 +670,36 @@
   </div>
 
   <!-- 5. Modal Chợ Giao Thương Trực Tuyến -->
-  <div id="market-modal" class="hidden fixed inset-0 z-[90] bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-lg w-full p-5 shadow-2xl space-y-3 max-h-[88vh] flex flex-col">
+  <div id="market-modal" class="hidden fixed inset-0 z-[90] bg-slate-950/60 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="panel-25d bg-white rounded-3xl max-w-lg w-full p-5 space-y-3 max-h-[88vh] flex flex-col">
       <div class="flex items-center justify-between">
         <h3 class="font-black text-base text-sky-900">🏪 Chợ Giao Thương Nông Sản</h3>
-        <button type="button" onclick="closeModal('market-modal')" class="w-8 h-8 rounded-full bg-slate-100 font-black text-xs">✕</button>
+        <button type="button" onclick="closeModal('market-modal')" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 font-black text-xs">✕</button>
       </div>
       <div class="p-3 rounded-2xl bg-sky-50 border border-sky-200 space-y-2">
         <div class="text-xs font-black text-sky-950">📢 Đăng bán nông sản từ kho của bạn:</div>
         <div class="grid grid-cols-3 gap-2">
           <select id="market-sell-crop" class="col-span-3 sm:col-span-1 px-2 py-2 rounded-xl border text-xs font-bold bg-white"></select>
-          <input id="market-sell-qty" type="number" min="1" value="1" placeholder="Số lượng" class="px-2.5 py-2 rounded-xl border text-xs font-bold" />
-          <input id="market-sell-price" type="number" min="1" value="50" placeholder="Tổng giá vàng" class="px-2.5 py-2 rounded-xl border text-xs font-bold" />
+          <input id="market-sell-qty" type="number" min="1" value="1" placeholder="Số lượng" class="px-2.5 py-2 rounded-xl border text-xs font-bold bg-white" />
+          <input id="market-sell-price" type="number" min="1" value="50" placeholder="Tổng giá vàng" class="px-2.5 py-2 rounded-xl border text-xs font-bold bg-white" />
         </div>
-        <button type="button" onclick="createMarketListing()" class="w-full py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-black text-xs">➕ Đăng Lên Chợ</button>
+        <button type="button" onclick="createMarketListing()" class="btn-3d w-full py-2 rounded-xl bg-sky-600 text-white font-black text-xs">➕ Đăng Lên Chợ</button>
       </div>
       <div id="market-listings-container" class="space-y-2 overflow-y-auto pr-1"></div>
     </div>
   </div>
 
   <!-- 6. Modal Tặng Quà Bạn Bè -->
-  <div id="gift-modal" class="hidden fixed inset-0 z-[90] bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-md w-full p-5 shadow-2xl space-y-3">
+  <div id="gift-modal" class="hidden fixed inset-0 z-[90] bg-slate-950/60 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="panel-25d bg-white rounded-3xl max-w-md w-full p-5 space-y-3">
       <div class="flex items-center justify-between">
         <h3 class="font-black text-base text-rose-900">💝 Tặng Quà Cho Bạn Bè</h3>
-        <button type="button" onclick="closeModal('gift-modal')" class="w-8 h-8 rounded-full bg-slate-100 font-black text-xs">✕</button>
+        <button type="button" onclick="closeModal('gift-modal')" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 font-black text-xs">✕</button>
       </div>
       <div class="space-y-2.5">
         <div>
           <label class="text-xs font-black text-slate-700">ID 6 chữ số người nhận:</label>
-          <input id="gift-target-id" type="text" maxlength="6" placeholder="Nhập ID 6 số..." class="w-full mt-1 px-3 py-2 rounded-xl border text-xs font-black" />
+          <input id="gift-target-id" type="text" maxlength="6" placeholder="Nhập ID 6 số..." class="w-full mt-1 px-3 py-2 rounded-xl border text-xs font-black bg-white" />
         </div>
         <div>
           <label class="text-xs font-black text-slate-700">Chọn vật phẩm tặng:</label>
@@ -446,9 +707,9 @@
         </div>
         <div>
           <label class="text-xs font-black text-slate-700">Số lượng:</label>
-          <input id="gift-qty-input" type="number" min="1" value="10" class="w-full mt-1 px-3 py-2 rounded-xl border text-xs font-bold" />
+          <input id="gift-qty-input" type="number" min="1" value="10" class="w-full mt-1 px-3 py-2 rounded-xl border text-xs font-bold bg-white" />
         </div>
-        <button type="button" onclick="sendGiftToFriend()" class="w-full py-2.5 rounded-2xl bg-gradient-to-r from-pink-500 to-rose-600 text-white font-black text-xs shadow-lg">
+        <button type="button" onclick="sendGiftToFriend()" class="btn-3d w-full py-2.5 rounded-2xl bg-gradient-to-b from-pink-400 to-rose-600 text-white font-black text-xs">
           🎁 Gửi Quà Ngay
         </button>
       </div>
@@ -456,19 +717,18 @@
   </div>
 
   <!-- 7. Modal Vòng Quay May Mắn Tròn & Phòng Chơi Chung -->
-  <div id="wheel-modal" class="hidden fixed inset-0 z-[90] bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-lg w-full p-5 shadow-2xl space-y-3 max-h-[92vh] overflow-y-auto">
+  <div id="wheel-modal" class="hidden fixed inset-0 z-[90] bg-slate-950/70 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="panel-25d bg-white rounded-3xl max-w-lg w-full p-5 space-y-3 max-h-[92vh] overflow-y-auto">
       <div class="flex items-center justify-between">
         <div>
           <h3 class="font-black text-base text-violet-950">🎡 Vòng Quay May Mắn</h3>
           <div class="text-[11px] font-bold text-slate-500">Phòng trực tuyến: <b id="wheel-room-id" class="text-violet-700">#000000</b></div>
         </div>
-        <button type="button" onclick="closeModal('wheel-modal')" class="w-8 h-8 rounded-full bg-slate-100 font-black text-xs">✕</button>
+        <button type="button" onclick="closeModal('wheel-modal')" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 font-black text-xs">✕</button>
       </div>
 
       <!-- Bánh xe tròn quay thực tế -->
       <div class="relative flex flex-col items-center justify-center py-2">
-        <!-- Kim chỉ ở đỉnh -->
         <div class="z-20 -mb-2 text-2xl drop-shadow">🔻</div>
         <div class="relative w-64 h-64 sm:w-72 sm:h-72 rounded-full border-8 border-amber-400 shadow-2xl overflow-hidden bg-amber-100">
           <svg id="wheel-svg-disc" viewBox="0 0 200 200" class="w-full h-full wheel-disc"></svg>
@@ -480,7 +740,7 @@
         </div>
       </div>
 
-      <button type="button" id="wheel-spin-btn" onclick="spinLuckyWheel()" class="w-full py-3 rounded-2xl bg-gradient-to-r from-amber-500 via-orange-500 to-rose-500 text-white font-black text-sm shadow-xl">
+      <button type="button" id="wheel-spin-btn" onclick="spinLuckyWheel()" class="btn-3d w-full py-3 rounded-2xl bg-gradient-to-b from-amber-400 via-orange-500 to-rose-600 text-white font-black text-sm">
         🎯 Quay Ngay (Còn 5 lượt miễn phí)
       </button>
 
@@ -489,7 +749,7 @@
         <div class="text-xs font-black text-violet-950">💌 Mời bạn bè vào chung phòng quay:</div>
         <div class="flex gap-2">
           <input id="wheel-invite-id-input" type="text" maxlength="6" placeholder="Nhập ID 6 số..." class="flex-1 px-2.5 py-1.5 rounded-xl border text-xs font-black bg-white" />
-          <button type="button" onclick="inviteFriendFromWheelInput()" class="px-3 py-1.5 rounded-xl bg-violet-600 text-white font-black text-xs">Mời</button>
+          <button type="button" onclick="inviteFriendFromWheelInput()" class="btn-3d px-3 py-1.5 rounded-xl bg-violet-600 text-white font-black text-xs">Mời</button>
         </div>
         <div id="wheel-online-invites" class="flex flex-wrap gap-1.5"></div>
       </div>
@@ -503,29 +763,29 @@
   </div>
 
   <!-- 8. Modal Bảng Cấp Độ & Mở Khóa -->
-  <div id="level-modal" class="hidden fixed inset-0 z-[90] bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-lg w-full p-5 shadow-2xl space-y-3 max-h-[88vh] flex flex-col">
+  <div id="level-modal" class="hidden fixed inset-0 z-[90] bg-slate-950/60 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="panel-25d bg-white rounded-3xl max-w-lg w-full p-5 space-y-3 max-h-[88vh] flex flex-col">
       <div class="flex items-center justify-between">
         <h3 class="font-black text-base text-indigo-950">🏆 Lộ Trình Cấp Độ & Mở Khóa (Lv.1 - Lv.100)</h3>
-        <button type="button" onclick="closeModal('level-modal')" class="w-8 h-8 rounded-full bg-slate-100 font-black text-xs">✕</button>
+        <button type="button" onclick="closeModal('level-modal')" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 font-black text-xs">✕</button>
       </div>
       <div id="level-roadmap-list" class="space-y-2 overflow-y-auto pr-1"></div>
     </div>
   </div>
 
   <!-- 9. Modal Cài Đặt Hồ Sơ & Upload Avatar -->
-  <div id="settings-modal" class="hidden fixed inset-0 z-[90] bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-md w-full p-5 shadow-2xl space-y-4">
+  <div id="settings-modal" class="hidden fixed inset-0 z-[90] bg-slate-950/60 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="panel-25d bg-white rounded-3xl max-w-md w-full p-5 space-y-4">
       <div class="flex items-center justify-between">
         <h3 class="font-black text-base text-slate-900">⚙️ Cài Đặt Tài Khoản & Avatar</h3>
-        <button type="button" onclick="closeModal('settings-modal')" class="w-8 h-8 rounded-full bg-slate-100 font-black text-xs">✕</button>
+        <button type="button" onclick="closeModal('settings-modal')" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 font-black text-xs">✕</button>
       </div>
 
       <div class="flex flex-col items-center gap-2">
         <div id="settings-avatar-preview" class="w-20 h-20 rounded-full overflow-hidden bg-sky-100 flex items-center justify-center text-4xl border-4 border-sky-400 shadow">
           🧑‍🌾
         </div>
-        <label class="px-3.5 py-1.5 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-900 font-black text-xs cursor-pointer">
+        <label class="btn-3d px-3.5 py-1.5 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-900 font-black text-xs cursor-pointer">
           📷 Tải Ảnh Đại Diện Lên
           <input type="file" accept="image/*" onchange="handleAvatarUpload(event)" class="hidden" />
         </label>
@@ -533,21 +793,21 @@
 
       <div>
         <label class="text-xs font-black text-slate-700">Tên hiển thị chủ vườn:</label>
-        <input id="settings-name-input" type="text" maxlength="20" class="w-full mt-1 px-3 py-2 rounded-xl border text-xs font-black" />
+        <input id="settings-name-input" type="text" maxlength="20" class="w-full mt-1 px-3 py-2 rounded-xl border text-xs font-black bg-white" />
       </div>
 
-      <button type="button" onclick="saveProfileSettings()" class="w-full py-2.5 rounded-2xl bg-sky-600 hover:bg-sky-700 text-white font-black text-xs shadow">
+      <button type="button" onclick="saveProfileSettings()" class="btn-3d w-full py-2.5 rounded-2xl bg-sky-600 text-white font-black text-xs">
         💾 Lưu Hồ Sơ
       </button>
     </div>
   </div>
 
   <!-- 10. Modal Hệ Thống Quản Trị Admin (Mật khẩu: 1998) -->
-  <div id="admin-modal" class="hidden fixed inset-0 z-[95] bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-2xl w-full p-5 shadow-2xl space-y-3 max-h-[90vh] overflow-y-auto">
+  <div id="admin-modal" class="hidden fixed inset-0 z-[95] bg-slate-950/75 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="panel-25d bg-white rounded-3xl max-w-2xl w-full p-5 space-y-3 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
         <h3 class="font-black text-base text-rose-900">👑 Hệ Thống Quản Trị Admin</h3>
-        <button type="button" onclick="closeModal('admin-modal')" class="w-8 h-8 rounded-full bg-slate-100 font-black text-xs">✕</button>
+        <button type="button" onclick="closeModal('admin-modal')" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 font-black text-xs">✕</button>
       </div>
 
       <!-- Khung khóa mật khẩu -->
@@ -556,14 +816,13 @@
         <div class="flex gap-2 max-w-xs mx-auto">
           <input id="admin-pass-input" type="password" autocomplete="new-password" placeholder="Nhập mật khẩu..."
             onkeydown="if(event.key==='Enter'){event.preventDefault();unlockAdminPanel();}"
-            class="flex-1 px-3 py-2 rounded-xl border text-xs font-black text-center" />
-          <button type="button" onclick="unlockAdminPanel()" class="px-4 py-2 rounded-xl bg-rose-600 text-white font-black text-xs">Mở</button>
+            class="flex-1 px-3 py-2 rounded-xl border text-xs font-black text-center bg-white" />
+          <button type="button" onclick="unlockAdminPanel()" class="btn-3d px-4 py-2 rounded-xl bg-rose-600 text-white font-black text-xs">Mở</button>
         </div>
       </div>
 
       <!-- Nội dung quản trị sau khi mở khóa -->
       <div id="admin-content-box" class="hidden space-y-4 text-xs">
-        <!-- Chỉnh chỉ số bản thân -->
         <div class="p-3 rounded-2xl bg-amber-50 border border-amber-200 space-y-2">
           <div class="font-black text-amber-950">📊 Chỉnh Chỉ Số Bản Thân & Phí Hệ Thống:</div>
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
@@ -581,38 +840,37 @@
             <input id="adm-wheel-prizes" type="text" class="w-full p-1.5 border rounded-lg font-bold bg-white" />
           </div>
           <div class="flex flex-wrap gap-2 pt-1">
-            <button type="button" onclick="adminSaveGeneral()" class="px-3 py-2 rounded-xl bg-emerald-600 text-white font-black">💾 Lưu Tất Cả Chỉnh Sửa</button>
-            <button type="button" onclick="adminInstantHarvestAll()" class="px-3 py-2 rounded-xl bg-amber-500 text-white font-black">⚡ Thu Hoạch Luôn Toàn Vườn</button>
+            <button type="button" onclick="adminSaveGeneral()" class="btn-3d px-3 py-2 rounded-xl bg-emerald-600 text-white font-black">💾 Lưu Tất Cả Chỉnh Sửa</button>
+            <button type="button" onclick="adminAddSelfExp(500)" class="btn-3d px-3 py-2 rounded-xl bg-indigo-600 text-white font-black">⭐ +500 EXP</button>
+            <button type="button" onclick="adminAddSelfExp(5000)" class="btn-3d px-3 py-2 rounded-xl bg-violet-600 text-white font-black">🌟 +5.000 EXP</button>
+            <button type="button" onclick="adminInstantHarvestAll()" class="btn-3d px-3 py-2 rounded-xl bg-amber-500 text-white font-black">⚡ Thu Hoạch Luôn Toàn Vườn</button>
           </div>
         </div>
 
-        <!-- Tác động người chơi khác & Reset -->
         <div class="p-3 rounded-2xl bg-indigo-50 border border-indigo-200 space-y-2">
           <div class="font-black text-indigo-950">🎯 Quản Lý Người Chơi & Reset (Để trống ID = Chính bạn):</div>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
             <input id="adm-target-id" type="text" maxlength="6" placeholder="ID 6 số (trống = mình)" class="p-1.5 border rounded-lg font-black bg-white" />
             <input id="adm-target-amount" type="number" placeholder="Số Vàng trừ / XP cộng" class="p-1.5 border rounded-lg font-bold bg-white" />
             <div class="flex gap-1">
-              <button type="button" onclick="adminDeductPlayerGold()" class="flex-1 py-1.5 rounded-lg bg-rose-600 text-white font-black text-[11px]">➖ Trừ Vàng</button>
-              <button type="button" onclick="adminAddPlayerXp()" class="flex-1 py-1.5 rounded-lg bg-indigo-600 text-white font-black text-[11px]">➕ Cộng XP</button>
+              <button type="button" onclick="adminDeductPlayerGold()" class="btn-3d flex-1 py-1.5 rounded-lg bg-rose-600 text-white font-black text-[11px]">➖ Trừ Vàng</button>
+              <button type="button" onclick="adminAddPlayerXp()" class="btn-3d flex-1 py-1.5 rounded-lg bg-indigo-600 text-white font-black text-[11px]">➕ Cộng XP</button>
             </div>
           </div>
           <div class="flex flex-wrap gap-2">
-            <button type="button" onclick="adminResetToLevel1()" class="px-3 py-1.5 rounded-xl bg-orange-500 text-white font-black text-[11px]">🔄 Reset Về Lv.1</button>
-            <button type="button" onclick="adminResetFullAccount()" class="px-3 py-1.5 rounded-xl bg-rose-700 text-white font-black text-[11px]">💥 Reset Toàn Bộ TK</button>
+            <button type="button" onclick="adminResetToLevel1()" class="btn-3d px-3 py-1.5 rounded-xl bg-orange-500 text-white font-black text-[11px]">🔄 Reset Về Lv.1</button>
+            <button type="button" onclick="adminResetFullAccount()" class="btn-3d px-3 py-1.5 rounded-xl bg-rose-700 text-white font-black text-[11px]">💥 Reset Toàn Bộ TK</button>
           </div>
         </div>
 
-        <!-- Phát thông báo chào mừng toàn server -->
         <div class="p-3 rounded-2xl bg-sky-50 border border-sky-200 space-y-2">
           <div class="font-black text-sky-950">📢 Phát Thông Báo Chào Mừng / Update:</div>
           <div class="flex gap-2">
             <input id="adm-announcement-input" type="text" placeholder="Nhập nội dung thông báo..." class="flex-1 p-1.5 border rounded-lg font-bold bg-white" />
-            <button type="button" onclick="adminPublishAnnouncement()" class="px-3 py-1.5 rounded-xl bg-sky-600 text-white font-black">Phát Tin</button>
+            <button type="button" onclick="adminPublishAnnouncement()" class="btn-3d px-3 py-1.5 rounded-xl bg-sky-600 text-white font-black">Phát Tin</button>
           </div>
         </div>
 
-        <!-- Quản lý & Thêm Chậu -->
         <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
           <div class="font-black text-slate-900">🪴 Quản Lý & Thêm Chậu Mới:</div>
           <div class="grid grid-cols-2 sm:grid-cols-6 gap-1.5">
@@ -627,12 +885,11 @@
             <label class="flex items-center gap-1.5 font-black text-rose-700 cursor-pointer">
               <input id="new-pot-premium" type="checkbox" /> ⭐ Đánh dấu Chậu Premium
             </label>
-            <button type="button" onclick="adminAddNewPot()" class="px-3 py-1.5 rounded-xl bg-amber-500 text-white font-black">➕ Thêm Chậu</button>
+            <button type="button" onclick="adminAddNewPot()" class="btn-3d px-3 py-1.5 rounded-xl bg-amber-500 text-white font-black">➕ Thêm Chậu</button>
           </div>
           <div id="admin-pots-table" class="space-y-1.5 max-h-40 overflow-y-auto"></div>
         </div>
 
-        <!-- Quản lý & Thêm Hạt Giống -->
         <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
           <div class="font-black text-slate-900">🌱 Quản Lý, Sửa Thông Số & Thêm Hạt Giống Mới:</div>
           <div class="grid grid-cols-2 sm:grid-cols-6 gap-1.5">
@@ -646,8 +903,8 @@
           <div class="flex flex-wrap items-center justify-between gap-2">
             <span class="text-[10px] font-bold text-slate-500">💡 Có thể sửa trực tiếp Icon, Tên, Giá hạt, Giá bán, XP, Giây chín của mọi cây bên dưới rồi bấm Lưu:</span>
             <div class="flex gap-1.5">
-              <button type="button" onclick="adminAddNewCrop()" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white font-black">➕ Thêm Cây Mới</button>
-              <button type="button" onclick="adminSaveGeneral()" class="px-3 py-1.5 rounded-xl bg-indigo-600 text-white font-black">💾 Lưu Sửa Cây</button>
+              <button type="button" onclick="adminAddNewCrop()" class="btn-3d px-3 py-1.5 rounded-xl bg-emerald-600 text-white font-black">➕ Thêm Cây Mới</button>
+              <button type="button" onclick="adminSaveGeneral()" class="btn-3d px-3 py-1.5 rounded-xl bg-indigo-600 text-white font-black">💾 Lưu Sửa Cây</button>
             </div>
           </div>
           <div id="admin-crops-table" class="space-y-1.5 max-h-60 overflow-y-auto"></div>
@@ -694,7 +951,6 @@
     }
 
     ensureFirebaseAuth().then(() => {
-      // Lắng nghe danh sách người chơi trực tuyến
       onSnapshot(collection(db, "sky_garden_accounts"), snap => {
         onlinePlayersCache = [];
         snap.forEach(d => onlinePlayersCache.push(d.data()));
@@ -703,14 +959,12 @@
         if (typeof window.syncActiveFriendBannerFromDirectory === "function") window.syncActiveFriendBannerFromDirectory();
       });
 
-      // Lắng nghe Chợ Nông Sản trực tuyến
       onSnapshot(collection(db, "sky_garden_market"), snap => {
         marketListingsCache = [];
         snap.forEach(d => marketListingsCache.push({ listingId: d.id, ...d.data() }));
         if (typeof window.renderMarketListings === "function") window.renderMarketListings();
       });
 
-      // Lắng nghe Danh mục cây/chậu & Thông báo toàn cục
       onSnapshot(doc(db, "sky_garden_global", "catalog"), snap => {
         if (!snap.exists()) return;
         const data = snap.data();
@@ -875,41 +1129,41 @@
     ];
 
     let POT_TYPES = [
-      { id: "clay", name: "Chậu Đất", icon: "🪴", reqLevel: 1, price: 40, speedBonus: 0, yieldBonus: 0, isLimited: false, color: "border-amber-300 bg-amber-50/70" },
-      { id: "stone", name: "Chậu Đá", icon: "🪨", reqLevel: 10, price: 180, speedBonus: 0.08, yieldBonus: 0, isLimited: false, color: "border-slate-300 bg-slate-50/80" },
-      { id: "silver", name: "Chậu Bạc", icon: "🥈", reqLevel: 20, price: 520, speedBonus: 0.15, yieldBonus: 1, isLimited: false, color: "border-sky-300 bg-sky-50/80" },
-      { id: "gold", name: "Chậu Vàng", icon: "🥇", reqLevel: 30, price: 1400, speedBonus: 0.22, yieldBonus: 1, isLimited: false, color: "border-yellow-400 bg-yellow-50/80" },
-      { id: "diamond", name: "Chậu Kim Cương", icon: "💎", reqLevel: 40, price: 3600, speedBonus: 0.30, yieldBonus: 2, isLimited: false, color: "border-cyan-400 bg-cyan-50/80" },
-      { id: "gold_dragon", name: "Chậu Vàng Rồng", icon: "🐲", reqLevel: 50, price: 8500, speedBonus: 0.38, yieldBonus: 2, isLimited: true, color: "border-orange-400 bg-orange-50/80" },
-      { id: "diamond_dragon", name: "Chậu KC Rồng", icon: "👑", reqLevel: 60, price: 19000, speedBonus: 0.45, yieldBonus: 3, isLimited: true, color: "border-purple-400 bg-purple-50/80" },
-      { id: "titanium", name: "Chậu Titanium", icon: "🚀", reqLevel: 70, price: 42000, speedBonus: 0.55, yieldBonus: 4, isLimited: true, color: "border-rose-400 bg-rose-50/80" }
+      { id: "clay", name: "Chậu Đất", icon: "🪴", reqLevel: 1, price: 50, speedBonus: 0, yieldBonus: 0, isLimited: false, color: "border-amber-300 bg-gradient-to-b from-white to-amber-50" },
+      { id: "stone", name: "Chậu Đá", icon: "🪨", reqLevel: 10, price: 220, speedBonus: 0.05, yieldBonus: 0, isLimited: false, color: "border-slate-300 bg-gradient-to-b from-white to-slate-100" },
+      { id: "silver", name: "Chậu Bạc", icon: "🥈", reqLevel: 20, price: 650, speedBonus: 0.10, yieldBonus: 0, isLimited: false, color: "border-sky-300 bg-gradient-to-b from-white to-sky-50" },
+      { id: "gold", name: "Chậu Vàng", icon: "🥇", reqLevel: 30, price: 1600, speedBonus: 0.15, yieldBonus: 1, isLimited: false, color: "border-yellow-400 bg-gradient-to-b from-white to-yellow-50" },
+      { id: "diamond", name: "Chậu Kim Cương", icon: "💎", reqLevel: 40, price: 3800, speedBonus: 0.20, yieldBonus: 1, isLimited: false, color: "border-cyan-400 bg-gradient-to-b from-white to-cyan-50" },
+      { id: "gold_dragon", name: "Chậu Vàng Rồng", icon: "🐲", reqLevel: 50, price: 8200, speedBonus: 0.25, yieldBonus: 1, isLimited: true, color: "border-orange-400 bg-gradient-to-b from-white to-orange-50" },
+      { id: "diamond_dragon", name: "Chậu KC Rồng", icon: "👑", reqLevel: 60, price: 16500, speedBonus: 0.30, yieldBonus: 2, isLimited: true, color: "border-purple-400 bg-gradient-to-b from-white to-purple-50" },
+      { id: "titanium", name: "Chậu Titanium", icon: "🚀", reqLevel: 70, price: 32000, speedBonus: 0.35, yieldBonus: 2, isLimited: true, color: "border-rose-400 bg-gradient-to-b from-white to-rose-50" }
     ];
 
     function buildDefaultCrops() {
       const baseList = [
-        { id: "grass", name: "Cỏ Lúa", icon: "🌾", growSec: 8 },
-        { id: "clover", name: "Cỏ 4 Lá", icon: "🍀", growSec: 12 },
-        { id: "daisy", name: "Cúc Họa Mi", icon: "🌼", growSec: 16 },
-        { id: "strawberry", name: "Dâu Tây", icon: "🍓", growSec: 22 },
-        { id: "carrot", name: "Cà Rốt", icon: "🥕", growSec: 28 },
-        { id: "tulip", name: "Hoa Tulip", icon: "🌷", growSec: 35 },
-        { id: "sunflower", name: "Hướng Dương", icon: "🌻", growSec: 44 },
-        { id: "blueberry", name: "Việt Quất", icon: "🫐", growSec: 55 },
-        { id: "grape", name: "Nho Tím", icon: "🍇", growSec: 68 },
-        { id: "peach", name: "Đào Tiên", icon: "🍑", growSec: 82 },
-        { id: "pineapple", name: "Dứa Vàng", icon: "🍍", growSec: 98 },
-        { id: "dragonfruit", name: "Thanh Long", icon: "🐉", growSec: 115 },
-        { id: "rose", name: "Hồng Pha Lê", icon: "🌹", growSec: 135 },
-        { id: "apple_gold", name: "Táo Hoàng Kim", icon: "🍎", growSec: 160 },
-        { id: "golden_lotus", name: "Sen Vàng Thiên Giới", icon: "🪷", growSec: 190 }
+        { id: "grass", name: "Cỏ Lúa", icon: "🌾", growSec: 10 },
+        { id: "clover", name: "Cỏ 4 Lá", icon: "🍀", growSec: 14 },
+        { id: "daisy", name: "Cúc Họa Mi", icon: "🌼", growSec: 18 },
+        { id: "strawberry", name: "Dâu Tây", icon: "🍓", growSec: 24 },
+        { id: "carrot", name: "Cà Rốt", icon: "🥕", growSec: 32 },
+        { id: "tulip", name: "Hoa Tulip", icon: "🌷", growSec: 40 },
+        { id: "sunflower", name: "Hướng Dương", icon: "🌻", growSec: 50 },
+        { id: "blueberry", name: "Việt Quất", icon: "🫐", growSec: 62 },
+        { id: "grape", name: "Nho Tím", icon: "🍇", growSec: 75 },
+        { id: "peach", name: "Đào Tiên", icon: "🍑", growSec: 90 },
+        { id: "pineapple", name: "Dứa Vàng", icon: "🍍", growSec: 108 },
+        { id: "dragonfruit", name: "Thanh Long", icon: "🐉", growSec: 128 },
+        { id: "rose", name: "Hồng Pha Lê", icon: "🌹", growSec: 150 },
+        { id: "apple_gold", name: "Táo Hoàng Kim", icon: "🍎", growSec: 175 },
+        { id: "golden_lotus", name: "Sen Vàng Thiên Giới", icon: "🪷", growSec: 210 }
       ];
       const map = {};
-      let sell = 25;
+      let sell = 24;
       baseList.forEach((item, idx) => {
-        if (idx > 0) sell = Math.round(sell * 1.35);
-        const seedCost = Math.max(10, Math.round(sell * 0.42));
+        if (idx > 0) sell = Math.round(sell * 1.22);
+        const seedCost = Math.max(12, Math.round(sell * 0.56));
         const reqLevel = idx === 0 ? 1 : Math.min(70, Math.round(1 + (idx * 69) / (baseList.length - 1)));
-        const xp = Math.round(10 * Math.pow(1.28, idx));
+        const xp = Math.round(10 * Math.pow(1.22, idx));
         map[item.id] = {
           id: item.id,
           name: item.name,
@@ -991,11 +1245,11 @@
         customPots: [],
         deletedPotIds: [],
         config: {
-          fertPrice: 25,
+          fertPrice: 30,
           instantHarvestCost: 100,
           wheelFreePerDay: 5,
-          wheelExtraCost: 10,
-          wheelPrizes: [20, 50, 100, 150, 250, 400, 700, 1500]
+          wheelExtraCost: 100,
+          wheelPrizes: [30, 60, 100, 150, 220, 350, 550, 1000]
         },
         wheelDaily: { date: new Date().toDateString(), used: 0 },
         logs: ["Chào mừng bạn đến với Khu Vườn Trên Mây!"],
@@ -1013,8 +1267,100 @@
     let currentWheelRotation = 0;
     let isWheelSpinning = false;
     let lastLocalSaveTs = 0;
+    let sfxEnabled = true;
+    let audioCtx = null;
+    let lastPointerPos = { x: window.innerWidth / 2, y: window.innerHeight / 2 };
 
-    // --- Tiện ích chung ---
+    document.addEventListener("pointerdown", e => {
+      lastPointerPos = { x: e.clientX, y: e.clientY };
+    }, { passive: true });
+
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function playSfx(type = "click") {
+      if (!sfxEnabled) return;
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+
+      const playTone = (freq, endFreq, dur, wave = "sine", vol = 0.08, delay = 0) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = wave;
+        osc.frequency.setValueAtTime(freq, now + delay);
+        if (endFreq) osc.frequency.exponentialRampToValueAtTime(endFreq, now + delay + dur);
+        gain.gain.setValueAtTime(vol, now + delay);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + delay + dur);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now + delay);
+        osc.stop(now + delay + dur);
+      };
+
+      if (type === "click") {
+        playTone(540, 720, 0.06, "triangle", 0.05);
+      } else if (type === "plant") {
+        playTone(320, 520, 0.11, "sine", 0.07);
+        playTone(520, 680, 0.12, "sine", 0.06, 0.07);
+      } else if (type === "water") {
+        playTone(620, 960, 0.14, "sine", 0.07);
+        playTone(760, 1140, 0.14, "sine", 0.05, 0.06);
+      } else if (type === "harvest") {
+        playTone(523, 659, 0.1, "triangle", 0.08, 0);
+        playTone(659, 784, 0.1, "triangle", 0.08, 0.07);
+        playTone(784, 1046, 0.18, "triangle", 0.09, 0.14);
+      } else if (type === "coin") {
+        playTone(987, 1318, 0.09, "sine", 0.08, 0);
+        playTone(1318, 1567, 0.18, "sine", 0.08, 0.07);
+      } else if (type === "spin") {
+        playTone(440, 660, 0.05, "square", 0.03);
+      } else if (type === "levelup") {
+        [523, 659, 784, 1046].forEach((f, i) => playTone(f, f * 1.03, 0.18, "triangle", 0.09, i * 0.09));
+      }
+    }
+
+    function toggleSfx() {
+      sfxEnabled = !sfxEnabled;
+      const btn = document.getElementById("sfx-toggle-btn");
+      if (btn) btn.textContent = sfxEnabled ? "🔊" : "🔇";
+      if (sfxEnabled) playSfx("click");
+      showToast(sfxEnabled ? "🔊 Đã bật âm thanh SFX" : "🔇 Đã tắt âm thanh SFX");
+    }
+
+    function spawnFloatingEffect(text, colorClass = "text-amber-300", sparkles = ["✨", "⭐"]) {
+      const { x, y } = lastPointerPos;
+      const label = document.createElement("div");
+      label.className = `fx-float-text ${colorClass}`;
+      label.textContent = text;
+      label.style.left = `${x}px`;
+      label.style.top = `${y - 10}px`;
+      document.body.appendChild(label);
+      setTimeout(() => label.remove(), 1200);
+
+      sparkles.forEach((icon, idx) => {
+        const sp = document.createElement("div");
+        sp.className = "fx-sparkle";
+        sp.textContent = icon;
+        sp.style.left = `${x}px`;
+        sp.style.top = `${y}px`;
+        const angle = (idx / sparkles.length) * Math.PI * 2 + Math.random() * 0.5;
+        const dist = 36 + Math.random() * 24;
+        sp.style.setProperty("--dx", `${Math.cos(angle) * dist}px`);
+        sp.style.setProperty("--dy", `${Math.sin(angle) * dist - 14}px`);
+        document.body.appendChild(sp);
+        setTimeout(() => sp.remove(), 900);
+      });
+    }
+
     function showToast(msg) {
       const box = document.getElementById("toast-box");
       if (!box) return;
@@ -1079,7 +1425,6 @@
       }
     }
 
-    // --- Cấp độ & Kinh nghiệm ---
     function getXpNeededForNextLevel(level) {
       if (level >= MAX_LEVEL) return 999999999;
       return Math.round(100 * Math.pow(level, 1.55));
@@ -1111,6 +1456,8 @@
         state.gold += rewardGold;
         addLog(`🎉 Lên Cấp ${state.level}! Thưởng +${rewardGold.toLocaleString()}💰`);
         showToast(`🎉 Chúc mừng lên Cấp ${state.level}! Nhận +${rewardGold.toLocaleString()}💰`);
+        playSfx("levelup");
+        spawnFloatingEffect(`🎉 LEVEL ${state.level}!`, "text-yellow-300", ["👑", "🎉", "✨", "💰"]);
       }
       if (state.level >= MAX_LEVEL) state.xp = 0;
       if (leveledUp) syncLayersWithCurrentLevel();
@@ -1122,7 +1469,6 @@
       return { label: "🌱 Newbie (Mốc 0+)", ring: "avatar-ring-0" };
     }
 
-    // --- Đăng nhập / Đăng ký ---
     function generateRandom6Id() {
       const input = document.getElementById("auth-id-input");
       if (!input) return;
@@ -1149,7 +1495,7 @@
       }
       box.innerHTML = items.map(acc => `
         <button type="button" onclick="quickFillAuth('${escapeJsStr(acc.userId)}', '${escapeJsStr(acc.userName || "")}')"
-          class="px-2.5 py-1 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-200 text-[11px] font-black text-sky-900">
+          class="btn-3d px-2.5 py-1 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-200 text-[11px] font-black text-sky-900">
           ${acc.userName || "Nông Dân"} <span class="text-sky-600">#${acc.userId}</span>
         </button>
       `).join("");
@@ -1237,7 +1583,6 @@
       showToast("👋 Đã đăng xuất tài khoản");
     }
 
-    // --- Bảng Chào Mừng & Mật Khẩu Cấp 2 ---
     function openWelcomeModal() {
       if (!state) return;
       const ann = window.getGlobalAnnouncement ? window.getGlobalAnnouncement() : "";
@@ -1305,11 +1650,9 @@
       closeModal("welcome-modal");
     }
 
-    // --- Đồng bộ cập nhật từ Firebase ---
     window.handleRemoteMyGardenUpdate = function (remoteData) {
       if (!state || !remoteData) return;
 
-      // Luôn kiểm tra lời mời vào phòng quay trực tuyến ngay lập tức
       if (remoteData.pendingWheelInvite && remoteData.pendingWheelInvite.roomId) {
         const inv = remoteData.pendingWheelInvite;
         if (Date.now() - (inv.at || 0) < 120000 && String(inv.roomId) !== String(pendingWheelInviteRoomId)) {
@@ -1401,13 +1744,11 @@
       }
       const slot = layer.slots[sIdx];
 
-      // 1. Ô trống -> mở chọn đặt chậu hộ
       if (!slot) {
         openSlotPickerModal(lIdx, sIdx, "pot");
         return;
       }
 
-      // 2. Chậu trống -> mở chọn trồng cây hộ
       if (!slot.plant) {
         openSlotPickerModal(lIdx, sIdx, "seed");
         return;
@@ -1417,7 +1758,6 @@
       const pot = POT_TYPES.find(p => p.id === slot.potId) || POT_TYPES[0];
       const ready = getPlantProgress(slot.plant) >= 1;
 
-      // 3. Cây chín -> Thu hoạch hộ (bạn nhận 50% vàng & 50% XP, chủ vườn nhận đủ nông sản)
       if (ready) {
         const qty = 1 + (pot.yieldBonus || 0);
         const fStorage = { ...(friendGardenData.storage || {}) };
@@ -1428,6 +1768,8 @@
         const helperXp = Math.max(1, Math.round((crop.xp || 10) * qty * 0.5));
         state.gold += helperGold;
         addPlayerXp(helperXp);
+        playSfx("harvest");
+        spawnFloatingEffect(`+${helperGold}💰 +${helperXp} XP`, "text-emerald-300", ["🤝", "💰", "✨"]);
 
         addLog(`Thu hoạch hộ ${friendGardenData.userName}: +${helperGold}💰 & +${helperXp} XP`);
         saveGame();
@@ -1442,7 +1784,6 @@
         return;
       }
 
-      // 4. Cây đang lớn -> Tưới & Bón phân hộ (+50% XP)
       const now = Date.now();
       const elapsed = (now - slot.plant.plantedAt) / 1000;
       const rem = Math.max(1, slot.plant.durationSec - elapsed);
@@ -1466,6 +1807,8 @@
 
       const helperXp = Math.max(1, Math.round((crop.xp || 10) * 0.5));
       addPlayerXp(helperXp);
+      playSfx("water");
+      spawnFloatingEffect(`+${helperXp} XP`, "text-cyan-300", ["💧", "✨"]);
       addLog(`Chăm sóc hộ cây cho ${friendGardenData.userName} (+${helperXp} XP)`);
       saveGame();
       if (window.cloudUpdateFriendGarden) {
@@ -1519,7 +1862,6 @@
       showToast(`🌱 Đã trồng hộ ${crop.name}! Nhận +${helperXp} XP!`);
     }
 
-    // --- Cửa Hàng, Kho Nông Sản, Chợ Trực Tuyến, Tặng Quà ---
     function buyFertilizer(qty = 1) {
       if (!requireActiveState()) return;
       const price = (state.config?.fertPrice || 25) * qty;
@@ -1566,16 +1908,19 @@
         const unlocked = state.level >= p.reqLevel;
         const owned = state.potInventory[p.id] || 0;
         return `
-          <div class="p-3 rounded-2xl border-2 ${p.color} flex items-center justify-between gap-2 ${!unlocked ? "opacity-60" : ""}">
-            <div>
-              <div class="font-black text-xs sm:text-sm text-slate-900 flex items-center gap-1 flex-wrap">
-                <span>${p.icon} ${p.name}</span>
-                ${p.isLimited ? `<span class="text-[9px] px-1.5 py-0.5 rounded bg-rose-500 text-white">⭐ PREMIUM</span>` : ""}
+          <div class="p-3 rounded-2xl border-2 ${p.color} flex items-center justify-between gap-2 shadow-sm ${!unlocked ? "opacity-60" : ""}">
+            <div class="flex items-center gap-2.5">
+              <span class="text-2xl sprite-25d">${p.icon}</span>
+              <div>
+                <div class="font-black text-xs sm:text-sm text-slate-900 flex items-center gap-1 flex-wrap">
+                  <span>${p.name}</span>
+                  ${p.isLimited ? `<span class="text-[9px] px-1.5 py-0.5 rounded bg-rose-500 text-white">⭐ PREMIUM</span>` : ""}
+                </div>
+                <div class="text-[11px] font-bold text-slate-600">Có: ${owned} • -${Math.round(p.speedBonus * 100)}% giờ • +${p.yieldBonus} SL</div>
               </div>
-              <div class="text-[11px] font-bold text-slate-600">Có: ${owned} • -${Math.round(p.speedBonus * 100)}% giờ • +${p.yieldBonus} SL</div>
             </div>
             ${unlocked
-              ? `<button type="button" onclick="buyPot('${escapeJsStr(p.id)}', 1)" class="px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-black text-xs shrink-0">${p.price.toLocaleString()}💰</button>`
+              ? `<button type="button" onclick="buyPot('${escapeJsStr(p.id)}', 1)" class="btn-3d px-3 py-2 rounded-xl bg-amber-500 text-white font-black text-xs shrink-0">${p.price.toLocaleString()}💰</button>`
               : `<span class="text-[11px] font-black text-slate-500 shrink-0">🔒 Lv.${p.reqLevel}</span>`}
           </div>
         `;
@@ -1591,14 +1936,14 @@
         return `
           <div class="flex items-center justify-between p-2.5 rounded-2xl bg-emerald-50/70 border border-emerald-200">
             <div class="flex items-center gap-2">
-              <span class="text-2xl">${c.icon}</span>
+              <span class="text-2xl sprite-25d">${c.icon}</span>
               <div>
                 <div class="font-black text-xs text-slate-900">${c.name} <span class="text-emerald-700">×${qty}</span></div>
                 <div class="text-[10px] font-bold text-slate-500">Đơn giá: ${c.sellPrice.toLocaleString()}💰 • +${c.xp || 10} XP/cái</div>
               </div>
             </div>
             <button type="button" ${qty <= 0 ? "disabled" : ""} onclick="sellStorageCrop('${escapeJsStr(c.id)}')"
-              class="px-3 py-1.5 rounded-xl font-black text-xs ${qty > 0 ? "bg-emerald-600 hover:bg-emerald-700 text-white" : "bg-slate-200 text-slate-400 cursor-not-allowed"}">
+              class="btn-3d px-3 py-1.5 rounded-xl font-black text-xs ${qty > 0 ? "bg-emerald-600 text-white" : "bg-slate-200 text-slate-400 cursor-not-allowed"}">
               Bán (${(qty * c.sellPrice).toLocaleString()}💰)
             </button>
           </div>
@@ -1617,6 +1962,8 @@
       state.storage[cropId] = 0;
       state.gold += goldEarned;
       addPlayerXp(xpEarned);
+      playSfx("coin");
+      spawnFloatingEffect(`+${goldEarned.toLocaleString()}💰`, "text-amber-300", ["💰", "🪙", "✨"]);
       addLog(`Bán ${qty} ${crop.name} (+${goldEarned.toLocaleString()}💰, +${xpEarned} XP)`);
       saveGame();
       renderAll();
@@ -1642,6 +1989,8 @@
       }
       state.gold += totalGold;
       addPlayerXp(totalXp);
+      playSfx("coin");
+      spawnFloatingEffect(`+${totalGold.toLocaleString()}💰`, "text-amber-300", ["💰", "🪙", "✨"]);
       addLog(`Bán toàn bộ kho (+${totalGold.toLocaleString()}💰, +${totalXp} XP)`);
       saveGame();
       renderAll();
@@ -1676,7 +2025,7 @@
               <div class="text-[10px] font-bold text-slate-500">Người bán: ${it.sellerName} (#${it.sellerId})</div>
             </div>
             <button type="button" onclick="buyOrCancelMarketListing('${escapeJsStr(it.listingId)}')"
-              class="px-3 py-1.5 rounded-xl font-black text-xs ${isMine ? "bg-rose-100 text-rose-700" : "bg-amber-500 hover:bg-amber-600 text-white"}">
+              class="btn-3d px-3 py-1.5 rounded-xl font-black text-xs ${isMine ? "bg-rose-100 text-rose-700" : "bg-amber-500 text-white"}">
               ${isMine ? "🗑️ Thu Hồi" : `Mua (${Number(it.totalPrice).toLocaleString()}💰)`}
             </button>
           </div>
@@ -1814,7 +2163,6 @@
       showToast(`💝 Đã gửi quà thành công tới #${targetId}!`);
     }
 
-    // --- Vòng Quay May Mắn Tròn & Phòng Chơi Chung ---
     function getRemainingFreeSpins() {
       const today = new Date().toDateString();
       if (!state.wheelDaily || state.wheelDaily.date !== today) {
@@ -1856,7 +2204,7 @@
       const btn = document.getElementById("wheel-spin-btn");
       if (!btn || !state) return;
       const freeLeft = getRemainingFreeSpins();
-      const extraCost = state.config?.wheelExtraCost ?? 10;
+      const extraCost = state.config?.wheelExtraCost ?? 100;
       btn.textContent = freeLeft > 0
         ? `🎯 Quay Ngay (Còn ${freeLeft} lượt miễn phí)`
         : `🎯 Quay Tiếp (${extraCost}💰 / lượt)`;
@@ -1866,13 +2214,13 @@
       if (!requireActiveState()) return;
       if (!activeWheelRoomId) activeWheelRoomId = state.userId;
       document.getElementById("wheel-room-id").textContent = `#${activeWheelRoomId}`;
-      const prizes = state.config?.wheelPrizes || [20, 50, 100, 150, 250, 400, 700, 1500];
+      const prizes = state.config?.wheelPrizes || [30, 60, 100, 150, 220, 350, 550, 1000];
       renderWheelSvgDisc(prizes);
 
       const dir = window.getOnlinePlayersDirectory ? window.getOnlinePlayersDirectory() : [];
       const others = dir.filter(p => String(p.userId) !== String(state.userId)).slice(0, 6);
       document.getElementById("wheel-online-invites").innerHTML = others.map(p => `
-        <button type="button" onclick="inviteFriendToWheel('${escapeJsStr(p.userId)}')" class="px-2 py-1 rounded-lg bg-white border border-violet-300 text-[10px] font-black text-violet-900">
+        <button type="button" onclick="inviteFriendToWheel('${escapeJsStr(p.userId)}')" class="btn-3d px-2 py-1 rounded-lg bg-white border border-violet-300 text-[10px] font-black text-violet-900">
           + ${p.userName}
         </button>
       `).join("");
@@ -1884,21 +2232,24 @@
 
     function spinLuckyWheel() {
       if (!requireActiveState() || isWheelSpinning) return;
-      const prizes = state.config?.wheelPrizes || [20, 50, 100, 150, 250, 400, 700, 1500];
+      const prizes = state.config?.wheelPrizes || [30, 60, 100, 150, 220, 350, 550, 1000];
       const freeLeft = getRemainingFreeSpins();
-      const extraCost = state.config?.wheelExtraCost ?? 10;
+      const extraCost = state.config?.wheelExtraCost ?? 100;
 
       if (freeLeft > 0) {
         state.wheelDaily.used += 1;
       } else {
         if (state.gold < extraCost) {
-          showToast(`⚠️ Không đủ ${extraCost}💰 để quay tiếp!`);
+          showToast(`⚠️ Hết 5 lượt miễn phí! Cần ${extraCost}💰 để quay tiếp!`);
           return;
         }
         state.gold -= extraCost;
+        renderHeader();
       }
 
       isWheelSpinning = true;
+      playSfx("spin");
+      const tickTimer = setInterval(() => playSfx("spin"), 220);
       const winIdx = Math.floor(Math.random() * prizes.length);
       const sliceDeg = 360 / prizes.length;
       const targetAngle = 360 - (winIdx + 0.5) * sliceDeg;
@@ -1909,9 +2260,12 @@
       if (disc) disc.style.transform = `rotate(${currentWheelRotation}deg)`;
 
       setTimeout(async () => {
+        clearInterval(tickTimer);
         isWheelSpinning = false;
-        const reward = Number(prizes[winIdx]) || 50;
+        const reward = Number(prizes[winIdx]) || 60;
         state.gold += reward;
+        playSfx("coin");
+        spawnFloatingEffect(`+${reward.toLocaleString()}💰`, "text-amber-300", ["🎡", "💰", "✨"]);
         addLog(`Quay số may mắn trúng +${reward.toLocaleString()}💰`);
         saveGame();
         renderAll();
@@ -1969,7 +2323,6 @@
       box.innerHTML = historyList.map(h => `<div>• ${h}</div>`).join("");
     };
 
-    // --- Bảng Cấp Độ & Mở Khóa ---
     function openLevelModal() {
       if (!requireActiveState()) return;
       const container = document.getElementById("level-roadmap-list");
@@ -2016,7 +2369,6 @@
       openModal("level-modal");
     }
 
-    // --- Hệ Thống Quản Trị Admin (Mật khẩu: 1998) ---
     function openAdminModal() {
       document.getElementById("admin-pass-input").value = "";
       if (adminUnlocked) {
@@ -2049,11 +2401,11 @@
       document.getElementById("adm-level").value = state.level;
       document.getElementById("adm-xp").value = state.xp;
       document.getElementById("adm-fert").value = state.fert;
-      document.getElementById("adm-fert-price").value = state.config?.fertPrice || 25;
+      document.getElementById("adm-fert-price").value = state.config?.fertPrice || 30;
       document.getElementById("adm-instant-cost").value = state.config?.instantHarvestCost ?? 100;
       document.getElementById("adm-wheel-free").value = state.config?.wheelFreePerDay ?? 5;
-      document.getElementById("adm-wheel-cost").value = state.config?.wheelExtraCost ?? 10;
-      document.getElementById("adm-wheel-prizes").value = (state.config?.wheelPrizes || [20, 50, 100, 150, 250, 400, 700, 1500]).join(",");
+      document.getElementById("adm-wheel-cost").value = state.config?.wheelExtraCost ?? 100;
+      document.getElementById("adm-wheel-prizes").value = (state.config?.wheelPrizes || [30, 60, 100, 150, 220, 350, 550, 1000]).join(",");
       document.getElementById("adm-announcement-input").value = window.getGlobalAnnouncement ? window.getGlobalAnnouncement() : "";
 
       const potsTable = document.getElementById("admin-pots-table");
@@ -2119,10 +2471,10 @@
       state.level = Math.min(MAX_LEVEL, Math.max(1, parseInt(document.getElementById("adm-level").value, 10) || 1));
       state.xp = Math.max(0, parseInt(document.getElementById("adm-xp").value, 10) || 0);
       state.fert = Math.max(0, parseInt(document.getElementById("adm-fert").value, 10) || 0);
-      state.config.fertPrice = Math.max(1, parseInt(document.getElementById("adm-fert-price").value, 10) || 25);
+      state.config.fertPrice = Math.max(1, parseInt(document.getElementById("adm-fert-price").value, 10) || 30);
       state.config.instantHarvestCost = Math.max(0, parseInt(document.getElementById("adm-instant-cost").value, 10) ?? 100);
       state.config.wheelFreePerDay = Math.max(0, parseInt(document.getElementById("adm-wheel-free").value, 10) ?? 5);
-      state.config.wheelExtraCost = Math.max(0, parseInt(document.getElementById("adm-wheel-cost").value, 10) ?? 10);
+      state.config.wheelExtraCost = Math.max(0, parseInt(document.getElementById("adm-wheel-cost").value, 10) ?? 100);
 
       const prizesRaw = (document.getElementById("adm-wheel-prizes").value || "")
         .split(",")
@@ -2130,14 +2482,12 @@
         .filter(n => !isNaN(n) && n >= 0);
       if (prizesRaw.length >= 2) state.config.wheelPrizes = prizesRaw;
 
-      // Lưu tên chậu đã chỉnh sửa
       document.querySelectorAll("[data-pot-name]").forEach(inp => {
         const pid = inp.getAttribute("data-pot-name");
         const pot = POT_TYPES.find(p => p.id === pid);
         if (pot && inp.value.trim()) pot.name = inp.value.trim();
       });
 
-      // Lưu thông số hạt giống đã chỉnh sửa
       Object.values(state.crops).forEach(c => {
         const nameEl = document.querySelector(`[data-crop-name="${c.id}"]`);
         const seedEl = document.querySelector(`[data-crop-seed="${c.id}"]`);
@@ -2180,27 +2530,37 @@
       else showToast(`⚡ Admin đã thu hoạch tức thì ${count} cây!`);
     }
 
+    function adminAddSelfExp(amount) {
+      if (!requireActiveState() || !adminUnlocked) return;
+      addPlayerXp(amount);
+      saveGame();
+      renderAll();
+      populateAdminPanel();
+      showToast(`⭐ Admin đã cộng +${amount.toLocaleString()} EXP!`);
+    }
+
     async function adminAddNewPot() {
       if (!requireActiveState() || !adminUnlocked) return;
       const icon = (document.getElementById("new-pot-icon").value || "🏺").trim();
       const name = (document.getElementById("new-pot-name").value || "").trim();
-      const reqLevel = Math.min(70, Math.max(1, parseInt(document.getElementById("new-pot-lvl").value, 10) || 1));
+      const reqLevel = Math.min(MAX_LEVEL, Math.max(1, parseInt(document.getElementById("new-pot-lvl").value, 10) || 1));
       const price = Math.max(10, parseInt(document.getElementById("new-pot-price").value, 10) || 500);
-      const speedPct = Math.min(90, Math.max(0, parseInt(document.getElementById("new-pot-speed").value, 10) || 10));
-      const yieldBonus = Math.max(0, parseInt(document.getElementById("new-pot-yield").value, 10) || 1);
-      const isLimited = document.getElementById("new-pot-premium").checked;
+      const speedPct = Math.min(90, Math.max(0, parseInt(document.getElementById("new-pot-speed").value, 10) || 0));
+      const yieldBonus = Math.max(0, parseInt(document.getElementById("new-pot-yield").value, 10) || 0);
+      const isLimited = Boolean(document.getElementById("new-pot-premium")?.checked);
 
       if (!name) {
         showToast("⚠️ Nhập tên chậu mới!");
         return;
       }
+
       const id = "pot_" + Date.now();
       POT_TYPES.push({
         id, name, icon, reqLevel, price,
         speedBonus: speedPct / 100,
         yieldBonus,
         isLimited,
-        color: isLimited ? "border-rose-400 bg-rose-50/80" : "border-sky-300 bg-sky-50/80"
+        color: isLimited ? "border-rose-400 bg-gradient-to-b from-white to-rose-50" : "border-sky-300 bg-gradient-to-b from-white to-sky-50"
       });
       saveGame();
       if (window.cloudSaveGlobalCatalog) {
@@ -2367,16 +2727,15 @@
       showToast("📢 Đã phát thông báo toàn server!");
     }
 
-    // --- Công cụ vườn & Chăm sóc ---
     function selectTool(tool) {
       activeTool = tool;
       ["pot", "seed", "water", "fert", "store"].forEach(t => {
         const btn = document.getElementById("tool-" + t);
         if (!btn) return;
         if (t === tool) {
-          btn.className = "px-3 py-2 rounded-xl font-black text-xs bg-sky-600 text-white shadow";
+          btn.className = "btn-3d px-3 py-2 rounded-xl font-black text-xs bg-gradient-to-b from-sky-500 to-sky-700 text-white";
         } else {
-          btn.className = "px-3 py-2 rounded-xl font-black text-xs bg-slate-100 text-slate-700";
+          btn.className = "btn-3d px-3 py-2 rounded-xl font-black text-xs bg-white text-slate-700 border border-slate-200";
         }
       });
     }
@@ -2422,9 +2781,9 @@
           return `
             <div role="button" tabindex="0" onclick="choosePotType('${escapeJsStr(p.id)}')"
               onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();choosePotType('${escapeJsStr(p.id)}')}"
-              class="p-2 rounded-2xl border-2 cursor-pointer transition ${selected ? "border-sky-600 bg-white shadow-sm" : "border-slate-200 bg-white/85"} ${!unlocked ? "opacity-65" : ""}">
+              class="p-2 rounded-2xl border-2 cursor-pointer transition ${selected ? "border-sky-600 bg-white shadow-md scale-[1.01]" : "border-slate-200 bg-white/85"} ${!unlocked ? "opacity-65" : ""}">
               <div class="flex items-center justify-between">
-                <span class="text-lg">${p.icon}</span>
+                <span class="text-lg sprite-25d">${p.icon}</span>
                 <span class="text-[9px] font-black px-1.5 py-0.5 rounded-full ${unlocked ? "bg-emerald-100 text-emerald-800" : "bg-slate-200 text-slate-600"}">
                   ${unlocked ? `Có: ${owned}` : `🔒 Lv.${p.reqLevel}`}
                 </span>
@@ -2435,7 +2794,7 @@
               </div>
               <div class="flex items-center justify-between gap-1 mt-1">
                 <span class="text-[9px] font-bold text-slate-500">-${Math.round(p.speedBonus * 100)}%h +${p.yieldBonus}</span>
-                ${unlocked ? `<button type="button" onclick="event.stopPropagation(); buyPot('${escapeJsStr(p.id)}', 1)" class="px-1.5 py-0.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white font-black text-[9px]">+${p.price}💰</button>` : ""}
+                ${unlocked ? `<button type="button" onclick="event.stopPropagation(); buyPot('${escapeJsStr(p.id)}', 1)" class="btn-3d px-1.5 py-0.5 rounded-lg bg-amber-500 text-white font-black text-[9px]">+${p.price}💰</button>` : ""}
               </div>
             </div>
           `;
@@ -2450,9 +2809,9 @@
           return `
             <div role="button" tabindex="0" onclick="chooseSeedType('${escapeJsStr(c.id)}')"
               onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();chooseSeedType('${escapeJsStr(c.id)}')}"
-              class="p-2 rounded-2xl border-2 cursor-pointer transition ${selected ? "border-emerald-600 bg-white shadow-sm" : "border-slate-200 bg-white/85"} ${!unlocked ? "opacity-65" : ""}">
+              class="p-2 rounded-2xl border-2 cursor-pointer transition ${selected ? "border-emerald-600 bg-white shadow-md scale-[1.01]" : "border-slate-200 bg-white/85"} ${!unlocked ? "opacity-65" : ""}">
               <div class="flex items-center justify-between">
-                <span class="text-lg">${c.icon}</span>
+                <span class="text-lg sprite-25d">${c.icon}</span>
                 <span class="text-[9px] font-black px-1.5 py-0.5 rounded-full ${unlocked ? "bg-sky-100 text-sky-800" : "bg-slate-200 text-slate-600"}">
                   ${unlocked ? `${c.growSec}s` : `🔒 Lv.${c.reqLevel}`}
                 </span>
@@ -2464,6 +2823,7 @@
         }).join("");
       }
     }
+
     function harvestAllGarden() {
       if (!requireActiveState()) return;
       let count = 0;
@@ -2488,6 +2848,8 @@
         return;
       }
       addPlayerXp(totalXp);
+      playSfx("harvest");
+      spawnFloatingEffect(`+${totalXp} XP`, "text-emerald-300", ["✨", "🌾", "⭐"]);
       addLog(`Thu hoạch tất cả ${count} chậu (+${totalXp} XP)`);
       saveGame();
       renderAll();
@@ -2529,6 +2891,8 @@
         return;
       }
       addLog(`Trồng tất cả ${planted} chậu ${crop.name} (-${spentGold.toLocaleString()}💰)`);
+      playSfx("plant");
+      spawnFloatingEffect(`-${spentGold.toLocaleString()}💰`, "text-lime-300", ["🌱", "🌿"]);
       saveGame();
       renderAll();
       showToast(`🌾 Đã trồng tất cả ${planted} chậu ${crop.name}!`);
@@ -2564,6 +2928,8 @@
         return;
       }
       addLog(`Chăm sóc toàn vườn: Tưới ${wateredCount} cây, Bón phân ${fertCount} cây`);
+      playSfx("water");
+      spawnFloatingEffect(`💧${wateredCount} 🧪${fertCount}`, "text-cyan-300", ["💧", "🧪", "✨"]);
       saveGame();
       renderAll();
       showToast(`🚿 Đã tưới ${wateredCount} cây & bón phân ${fertCount} cây!`);
@@ -2587,6 +2953,8 @@
       }
       state.potInventory[potId] -= 1;
       layer.slots[sIdx] = { potId, plant: null };
+      playSfx("plant");
+      spawnFloatingEffect(`+1 ${pot.name}`, "text-sky-200", ["🪴", "✨"]);
       addLog(`Đặt ${pot.name} tại ${layer.name}`);
       saveGame();
       renderAll();
@@ -2618,6 +2986,8 @@
         fertilized: false
       };
       addLog(`Gieo ${crop.name} (-${crop.seedCost}💰)`);
+      playSfx("plant");
+      spawnFloatingEffect(`-${crop.seedCost}💰`, "text-lime-200", ["🌱", "✨"]);
       saveGame();
       renderAll();
       showToast(`🌱 Đã gieo ${crop.name}!`);
@@ -2647,6 +3017,8 @@
       const xpGain = (crop.xp || 10) * qty;
       slot.plant = null;
       addPlayerXp(xpGain);
+      playSfx("harvest");
+      spawnFloatingEffect(`+${qty} ${crop.icon} +${xpGain} XP`, "text-emerald-200", ["✨", crop.icon, "⭐"]);
       addLog(`Thu hoạch ${qty} ${crop.name} (+${xpGain} XP)`);
       saveGame();
       renderAll();
@@ -2664,7 +3036,6 @@
       }
       const slot = layer.slots[sIdx];
 
-      // 1. Ô trống -> Đặt chậu đang chọn (hoặc mở bảng chọn nếu hết chậu)
       if (!slot) {
         if ((state.potInventory[state.selectedPot] || 0) > 0) {
           placePotAt(lIdx, sIdx, state.selectedPot);
@@ -2674,7 +3045,6 @@
         return;
       }
 
-      // 2. Cất chậu nếu đang chọn công cụ Cất Chậu
       if (activeTool === "store") {
         if (slot.plant) {
           showToast("⚠️ Hãy thu hoạch cây trước khi cất chậu!");
@@ -2689,19 +3059,16 @@
         return;
       }
 
-      // 3. Chậu trống -> Gieo hạt
       if (!slot.plant) {
         openSlotPickerModal(lIdx, sIdx, "seed");
         return;
       }
 
-      // 4. Cây chín -> Thu hoạch ngay
       if (getPlantProgress(slot.plant) >= 1) {
         harvestPlantAt(lIdx, sIdx, false);
         return;
       }
 
-      // 5. Cây đang lớn -> Tưới nước hoặc bón phân
       const now = Date.now();
       const elapsed = (now - slot.plant.plantedAt) / 1000;
       const rem = Math.max(1, slot.plant.durationSec - elapsed);
@@ -2712,6 +3079,8 @@
         state.fert -= 1;
         slot.plant.durationSec = elapsed + rem * 0.6;
         slot.plant.fertilized = true;
+        playSfx("water");
+        spawnFloatingEffect("-40% giờ", "text-purple-200", ["🧪", "⚡"]);
         addLog("Bón phân giảm 40% thời gian");
         saveGame();
         renderAll();
@@ -2722,6 +3091,8 @@
       if (!slot.plant.watered) {
         slot.plant.durationSec = elapsed + rem * 0.85;
         slot.plant.watered = true;
+        playSfx("water");
+        spawnFloatingEffect("-15% giờ", "text-cyan-200", ["💧", "✨"]);
         addLog("Tưới nước giảm 15% thời gian");
         saveGame();
         renderAll();
@@ -2730,6 +3101,8 @@
         state.fert -= 1;
         slot.plant.durationSec = elapsed + rem * 0.6;
         slot.plant.fertilized = true;
+        playSfx("water");
+        spawnFloatingEffect("-40% giờ", "text-purple-200", ["🧪", "⚡"]);
         addLog("Bón phân giảm 40% thời gian");
         saveGame();
         renderAll();
@@ -2754,17 +3127,17 @@
             ? `friendPlacePotAt(${lIdx},${sIdx},'${escapeJsStr(p.id)}');closeModal('slot-picker-modal');`
             : `placePotAt(${lIdx},${sIdx},'${escapeJsStr(p.id)}');closeModal('slot-picker-modal');`;
           return `
-            <div class="p-2.5 rounded-2xl border-2 ${p.color} flex flex-col justify-between gap-1.5 ${!unlocked ? "opacity-60" : ""}">
+            <div class="p-2.5 rounded-2xl border-2 ${p.color} flex flex-col justify-between gap-1.5 shadow-sm ${!unlocked ? "opacity-60" : ""}">
               <div class="flex items-center justify-between">
-                <span class="text-2xl">${p.icon}</span>
+                <span class="text-2xl sprite-25d">${p.icon}</span>
                 <span class="text-[10px] font-black px-2 py-0.5 rounded-full bg-white">Có: ${owned}</span>
               </div>
               <div class="font-black text-xs text-slate-900">${p.name}</div>
               <div class="text-[10px] font-bold text-slate-600">-${Math.round(p.speedBonus * 100)}%h • +${p.yieldBonus} SL</div>
               ${unlocked
                 ? (owned > 0
-                  ? `<button type="button" onclick="${actionFn}" class="w-full py-1.5 rounded-xl bg-sky-600 text-white font-black text-[11px]">Đặt Chậu</button>`
-                  : `<button type="button" onclick="buyPot('${escapeJsStr(p.id)}',1);openSlotPickerModal(${lIdx},${sIdx},'pot')" class="w-full py-1.5 rounded-xl bg-amber-500 text-white font-black text-[11px]">Mua (${p.price}💰)</button>`)
+                  ? `<button type="button" onclick="${actionFn}" class="btn-3d w-full py-1.5 rounded-xl bg-sky-600 text-white font-black text-[11px]">Đặt Chậu</button>`
+                  : `<button type="button" onclick="buyPot('${escapeJsStr(p.id)}',1);openSlotPickerModal(${lIdx},${sIdx},'pot')" class="btn-3d w-full py-1.5 rounded-xl bg-amber-500 text-white font-black text-[11px]">Mua (${p.price}💰)</button>`)
                 : `<div class="text-center text-[10px] font-black text-slate-500 py-1">🔒 Lv.${p.reqLevel}</div>`}
             </div>
           `;
@@ -2778,15 +3151,15 @@
             ? `friendPlantSeedAt(${lIdx},${sIdx},'${escapeJsStr(c.id)}');closeModal('slot-picker-modal');`
             : `plantSeedAt(${lIdx},${sIdx},'${escapeJsStr(c.id)}');closeModal('slot-picker-modal');`;
           return `
-            <div class="p-2.5 rounded-2xl border border-emerald-200 bg-emerald-50/70 flex flex-col justify-between gap-1.5 ${!unlocked ? "opacity-60" : ""}">
+            <div class="p-2.5 rounded-2xl border border-emerald-200 bg-gradient-to-b from-white to-emerald-50 flex flex-col justify-between gap-1.5 shadow-sm ${!unlocked ? "opacity-60" : ""}">
               <div class="flex items-center justify-between">
-                <span class="text-2xl">${c.icon}</span>
+                <span class="text-2xl sprite-25d">${c.icon}</span>
                 <span class="text-[10px] font-black px-2 py-0.5 rounded-full bg-white text-emerald-800">${c.growSec}s</span>
               </div>
               <div class="font-black text-xs text-slate-900">${c.name}</div>
               <div class="text-[10px] font-bold text-slate-600">Hạt ${c.seedCost}💰 • Bán ${c.sellPrice}💰</div>
               ${unlocked
-                ? `<button type="button" onclick="${actionFn}" class="w-full py-1.5 rounded-xl bg-emerald-600 text-white font-black text-[11px]">Gieo (${c.seedCost}💰)</button>`
+                ? `<button type="button" onclick="${actionFn}" class="btn-3d w-full py-1.5 rounded-xl bg-emerald-600 text-white font-black text-[11px]">Gieo (${c.seedCost}💰)</button>`
                 : `<div class="text-center text-[10px] font-black text-slate-500 py-1">🔒 Lv.${c.reqLevel}</div>`}
             </div>
           `;
@@ -2795,7 +3168,6 @@
       openModal("slot-picker-modal");
     }
 
-    // --- Thăm vườn bạn bè ---
     function renderFriendSwitcher() {
       const bar = document.getElementById("friends-online-bar");
       if (!bar || !state) return;
@@ -2814,7 +3186,7 @@
         const active = String(viewingFriendId) === String(p.userId);
         return `
           <button type="button" onclick="visitFriendGarden('${escapeJsStr(p.userId)}')"
-            class="flex items-center gap-1.5 px-3 py-1.5 rounded-2xl border text-xs font-black shrink-0 transition ${active ? "bg-indigo-600 text-white border-indigo-700" : "bg-indigo-50 hover:bg-indigo-100 text-indigo-950 border-indigo-200"}">
+            class="btn-3d flex items-center gap-1.5 px-3 py-1.5 rounded-2xl border text-xs font-black shrink-0 ${active ? "bg-indigo-600 text-white border-indigo-700" : "bg-indigo-50 hover:bg-indigo-100 text-indigo-950 border-indigo-200"}">
             <span>${p.userName || "Nông Dân"}</span>
             <span class="opacity-75 text-[10px]">#${p.userId} • Lv.${p.level || 1}</span>
           </button>
@@ -2877,7 +3249,6 @@
       showToast("🏡 Đã quay trở về khu vườn của bạn!");
     }
 
-    // --- Cài đặt Hồ sơ & Upload Avatar ---
     function openSettingsModal() {
       if (!requireActiveState()) return;
       document.getElementById("settings-name-input").value = state.userName || "";
@@ -2926,7 +3297,6 @@
       showToast("💾 Đã lưu thông tin hồ sơ!");
     }
 
-    // --- Render Giao Diện Chính & 15 Tầng Mây ---
     function renderHeader() {
       if (!state) return;
       document.getElementById("ui-user-name").textContent = state.userName;
@@ -2949,7 +3319,7 @@
       document.getElementById("ui-rank-badge").textContent = rank.label;
 
       const avFrame = document.getElementById("player-avatar-frame");
-      avFrame.className = `w-12 h-12 sm:w-14 sm:h-14 rounded-full overflow-hidden bg-sky-100 flex items-center justify-center text-2xl cursor-pointer shrink-0 ${rank.ring}`;
+      avFrame.className = `w-12 h-12 sm:w-14 sm:h-14 rounded-full overflow-hidden bg-gradient-to-b from-sky-100 to-white flex items-center justify-center text-2xl cursor-pointer shrink-0 ${rank.ring} transition-transform hover:scale-105`;
       avFrame.innerHTML = state.avatarUrl
         ? `<img src="${state.avatarUrl}" class="w-full h-full object-cover" />`
         : "🧑‍🌾";
@@ -2967,24 +3337,26 @@
       container.innerHTML = layers.map((layer, lIdx) => {
         const tierIdx = Math.min(5, Math.floor(lIdx / 3) + 1);
         const pet = LAYER_PETS[lIdx % LAYER_PETS.length];
-        const cardClass = layer.unlocked ? `tier-card-${tierIdx}` : "bg-slate-100/85 border-2 border-slate-300 opacity-80";
+        const cardClass = layer.unlocked
+          ? `cloud-island-25d tier-card-${tierIdx}`
+          : "cloud-island-25d bg-gradient-to-b from-slate-100/90 to-slate-200/85 border-2 border-slate-300 shadow-md opacity-80";
 
         return `
-          <div class="rounded-3xl p-3 sm:p-4 transition ${cardClass}">
-            <div class="flex items-center justify-between gap-2 mb-2.5">
+          <div class="p-3 sm:p-4 ${cardClass}">
+            <div class="flex items-center justify-between gap-2 mb-3">
               <div class="flex items-center gap-2">
-                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-black ${layer.unlocked ? "bg-sky-600 text-white" : "bg-slate-400 text-white"}">
+                <span class="px-3 py-1 rounded-full text-[11px] font-black shadow-sm ${layer.unlocked ? "bg-gradient-to-b from-sky-500 to-sky-700 text-white" : "bg-slate-400 text-white"}">
                   ☁️ ${layer.name}
                 </span>
-                ${!layer.unlocked ? `<span class="text-[11px] font-black text-rose-600">🔒 Mở ở Lv.${layer.reqLevel}</span>` : ""}
+                ${!layer.unlocked ? `<span class="text-[11px] font-black text-rose-600 bg-white/80 px-2 py-0.5 rounded-full">🔒 Mở ở Lv.${layer.reqLevel}</span>` : ""}
               </div>
-              <div class="flex items-center gap-1 bg-white/80 px-2.5 py-0.5 rounded-full border border-sky-200 text-xs font-black text-sky-900">
+              <div class="flex items-center gap-1.5 bg-white/90 px-3 py-1 rounded-full border border-sky-200 shadow-sm text-xs font-black text-sky-900">
                 <span class="cute-pet text-base">${pet.icon}</span>
                 <span class="hidden sm:inline text-[10px]">${pet.name}</span>
               </div>
             </div>
 
-            <!-- 5 ô chậu trên mỗi tầng (tối ưu mobile 5 cột gọn gàng) -->
+            <!-- 5 bệ chậu 2.5D trên mỗi đảo mây -->
             <div class="grid grid-cols-5 gap-1.5 sm:gap-2.5">
               ${layer.slots.map((slot, sIdx) => {
                 const clickFn = isFriend
@@ -2993,7 +3365,7 @@
 
                 if (!layer.unlocked) {
                   return `
-                    <div class="h-24 sm:h-28 rounded-2xl border-2 border-dashed border-slate-300 bg-slate-200/50 flex flex-col items-center justify-center text-slate-400">
+                    <div class="h-24 sm:h-28 rounded-2xl border-2 border-dashed border-slate-300 bg-slate-200/60 flex flex-col items-center justify-center text-slate-400">
                       <span class="text-lg">🔒</span>
                       <span class="text-[9px] font-black">Lv.${layer.reqLevel}</span>
                     </div>
@@ -3003,9 +3375,9 @@
                 if (!slot) {
                   return `
                     <div role="button" tabindex="0" onclick="${clickFn}"
-                      class="h-24 sm:h-28 rounded-2xl border-2 border-dashed border-sky-300 hover:border-sky-500 bg-sky-50/70 hover:bg-white flex flex-col items-center justify-center cursor-pointer transition">
+                      class="h-24 sm:h-28 rounded-2xl slot-empty-25d hover:bg-white flex flex-col items-center justify-center cursor-pointer transition">
                       <span class="text-xl text-sky-500 font-black">+</span>
-                      <span class="text-[9px] sm:text-[10px] font-black text-sky-700">Đặt chậu</span>
+                      <span class="text-[9px] sm:text-[10px] font-black text-sky-800">Đặt chậu</span>
                     </div>
                   `;
                 }
@@ -3014,10 +3386,10 @@
                 if (!slot.plant) {
                   return `
                     <div role="button" tabindex="0" onclick="${clickFn}"
-                      class="h-24 sm:h-28 rounded-2xl border-2 ${pot.color} flex flex-col items-center justify-center cursor-pointer transition hover:scale-[1.02] p-1 text-center">
-                      <span class="text-2xl sm:text-3xl">${pot.icon}</span>
-                      <span class="text-[9px] sm:text-[10px] font-black text-slate-700 truncate w-full mt-0.5">${pot.name}</span>
-                      <span class="text-[8px] sm:text-[9px] font-bold text-emerald-700">+ Gieo hạt</span>
+                      class="h-24 sm:h-28 rounded-2xl border-2 ${pot.color} slot-pedestal-25d flex flex-col items-center justify-center cursor-pointer p-1 text-center">
+                      <span class="text-2xl sm:text-3xl sprite-25d">${pot.icon}</span>
+                      <span class="text-[9px] sm:text-[10px] font-black text-slate-800 truncate w-full mt-0.5">${pot.name}</span>
+                      <span class="text-[8px] sm:text-[9px] font-extrabold text-emerald-700">+ Gieo hạt</span>
                     </div>
                   `;
                 }
@@ -3030,24 +3402,24 @@
 
                 return `
                   <div role="button" tabindex="0" onclick="${clickFn}"
-                    class="relative h-24 sm:h-28 rounded-2xl border-2 ${ready ? "border-emerald-500 bg-emerald-50 ready-glow" : pot.color} flex flex-col items-center justify-between p-1.5 cursor-pointer transition hover:scale-[1.02]">
+                    class="relative h-24 sm:h-28 rounded-2xl border-2 ${ready ? "border-emerald-500 bg-gradient-to-b from-white to-emerald-100 ready-glow" : pot.color} slot-pedestal-25d flex flex-col items-center justify-between p-1.5 cursor-pointer">
                     <div class="w-full flex items-center justify-between text-[9px] font-black">
                       <span>${pot.icon}</span>
                       <span>${slot.plant.watered ? "💧" : ""}${slot.plant.fertilized ? "🧪" : ""}</span>
                     </div>
 
-                    <div class="text-2xl sm:text-3xl leading-none">${stageIcon}</div>
+                    <div class="text-2xl sm:text-3xl leading-none sprite-25d plant-sway">${stageIcon}</div>
 
                     <div class="w-full text-center">
                       <div class="text-[9px] sm:text-[10px] font-black text-slate-900 truncate">${crop.name}</div>
                       ${ready
                         ? `<div class="text-[9px] font-black text-emerald-700">✨ Thu hoạch!</div>`
-                        : `<div class="w-full bg-slate-200 h-1.5 rounded-full overflow-hidden mt-0.5">
-                             <div class="bg-emerald-500 h-full" style="width:${Math.round(prog * 100)}%"></div>
+                        : `<div class="w-full bg-slate-200/90 h-1.5 rounded-full overflow-hidden mt-0.5 shadow-inner">
+                             <div class="bg-gradient-to-r from-emerald-500 to-lime-400 h-full" style="width:${Math.round(prog * 100)}%"></div>
                            </div>
                            <div class="flex items-center justify-between mt-0.5">
                              <span class="text-[8px] font-bold text-slate-600">${remSec}s</span>
-                             ${!isFriend ? `<button type="button" onclick="event.stopPropagation(); harvestPlantAt(${lIdx},${sIdx},true)" class="px-1 rounded bg-amber-500 text-white text-[8px] font-black">⚡${instantCost}</button>` : ""}
+                             ${!isFriend ? `<button type="button" onclick="event.stopPropagation(); harvestPlantAt(${lIdx},${sIdx},true)" class="px-1 rounded bg-amber-500 text-white text-[8px] font-black shadow-sm">⚡${instantCost}</button>` : ""}
                            </div>`}
                     </div>
                   </div>
@@ -3076,7 +3448,6 @@
       renderActivityLogs();
     }
 
-    // --- Đồng hồ thời gian thực & Thời tiết ngoài đời ---
     function updateRealtimeClock() {
       const el = document.getElementById("ui-clock");
       if (!el) return;
@@ -3121,21 +3492,17 @@
       }
     }
 
-    // --- Bảo vệ nút bấm & Phím tắt toàn cục ---
     function bindGlobalButtonSafety() {
       document.querySelectorAll("button:not([type])").forEach(btn => {
         btn.setAttribute("type", "button");
       });
 
-      const visitInput = document.getElementById("visit-id-input");
-      if (visitInput) {
-        visitInput.addEventListener("keydown", e => {
-          if (e.key === "Enter") {
-            e.preventDefault();
-            visitFriendByInput();
-          }
-        });
-      }
+      document.addEventListener("click", e => {
+        const btn = e.target.closest("button");
+        if (btn && !btn.disabled && btn.id !== "sfx-toggle-btn") {
+          playSfx("click");
+        }
+      }, true);
 
       const sec2LoginInput = document.getElementById("sec2-login-input");
       if (sec2LoginInput) {
@@ -3184,7 +3551,6 @@
       });
     }
 
-    // --- Khởi chạy ứng dụng ---
     window.onload = function () {
       bindGlobalButtonSafety();
       renderSavedAccountsChips();
